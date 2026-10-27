@@ -1,10 +1,11 @@
 ---
-// A case study: painted header in the project's colour, a problem → process → outcome summary,
-// then the full write-up. Served at the project's original URL.
+// A case study: a header in the project's colour with a notched pixel edge, the cover overlapping it,
+// a problem → process → outcome summary, then the full write-up. Served at the project's original URL.
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { blob } from '../lib/blob';
+import Sprite from '../components/Sprite.astro';
+import Footer from '../components/Footer.astro';
 import { projects } from '../data/projects';
 import '../styles/prose.css';
 
@@ -31,98 +32,151 @@ const summary = [['Problem', d.problem], ['Process', d.process], ['Outcome', d.o
 const here = projects.findIndex((p) => p.href === d.permalink);
 const next = here >= 0 ? projects[(here + 1) % projects.length] : undefined;
 const slug = d.permalink.split('/').filter(Boolean).pop();
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Header text is white or ink, whichever contrasts more with the project colour.
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const L = luminance(d.colour);
+const onColour = 1.05 / (L + 0.05) >= (L + 0.05) / (luminance('#2B2A26') + 0.05) ? '#FFFFFF' : '#2B2A26';
 ---
 <Base title={title} description={d.tagline}>
-  <header class="bar">
-    <a href="/#work" class="home"><span aria-hidden="true">←</span> back to the voyage</a>
-  </header>
+  <div class:list={['page', { 'with-cover': cover }]} style={`--c:${d.colour};--on-c:${onColour}`}>
+    <header class="head">
+      <div class="bar">
+        <a href="/#work" class="label home"><span aria-hidden="true">←</span> back to the voyage</a>
+        <span class="who">Jesslyn Devina</span>
+      </div>
+      <div class="intro">
+        {here >= 0 && (
+          <span class="island">
+            <Sprite name="island" scale={4} colour={onColour} />
+            <span class="label">Island {pad(here + 1)} of {pad(projects.length)}</span>
+          </span>
+        )}
+        <h1>{title}</h1>
+        <p class="tagline">{d.tagline}</p>
+      </div>
+    </header>
+    <div class="notch" aria-hidden="true"></div>
 
-  <main style={`--c:${d.colour}`}>
-    <section class="head">
-      <svg class="wash" viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
-        <path d={blob(450, 160, 150, 0.18, 12, 7)} transform="translate(450 160) scale(1.9 1) translate(-450 -160)" fill={d.colour} opacity=".32" filter="url(#wc)" />
-        <path d={blob(640, 130, 90, 0.3, 9, 19)} fill={d.colour} opacity=".25" filter="url(#wc)" />
-      </svg>
-      <span class="hand eyebrow">docked at</span>
-      <h1>{title}</h1>
-      <p class="tagline">{d.tagline}</p>
+    <main>
+      {cover && (
+        <div class="cover px-box">
+          <Image src={cover} alt="" width={1200} format="webp" style={`view-transition-name: cover-${slug}`} />
+        </div>
+      )}
+
       {meta.length > 0 && (
         <dl class="meta">
-          {meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          {meta.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
         </dl>
       )}
-    </section>
 
-    {cover && (
-      <Image class="cover" src={cover} alt="" width={1200} format="webp" style={`view-transition-name: cover-${slug}`} />
-    )}
-
-    {summary.length > 0 && (
-      <ol class="summary">
-        {summary.map(([k, v]) => <li><span class="hand">{k.toLowerCase()}</span><p>{v}</p></li>)}
-      </ol>
-    )}
-
-    <article class="prose">
-      <Content />
-    </article>
-
-    <nav class="end" aria-label="More">
-      {next && (
-        <a class="next" href={next.href} style={`--n:${next.colour}`}>
-          <span class="hand">next island</span>
-          <b>{next.name} <span aria-hidden="true">→</span></b>
-          <small>{next.blurb}</small>
-        </a>
+      {summary.length > 0 && (
+        <ol class="summary">
+          {summary.map(([k, v], i) => (
+            <li class="px-box">
+              <span class="step"><span class="num label" aria-hidden="true">{i + 1}</span><h2>{k}</h2></span>
+              <p>{v}</p>
+            </li>
+          ))}
+        </ol>
       )}
-      <a class="home-link" href="/"><span aria-hidden="true">←</span> back to the home port</a>
-    </nav>
-  </main>
+
+      <article class="prose">
+        <Content />
+      </article>
+
+      <nav class="end" aria-label="More">
+        {next && (
+          <a class="next px-box px-lift" href={next.href}>
+            <span class="next-text">
+              <span class="label">next island</span>
+              <span class="name"><Sprite name="island" scale={4} colour={next.colour} />{next.name}</span>
+              <span class="blurb">{next.blurb}</span>
+            </span>
+            <span class="label arrow" aria-hidden="true">→</span>
+          </a>
+        )}
+        <a class="label home-link" href="/"><span aria-hidden="true">←</span> back to the home port</a>
+      </nav>
+    </main>
+  </div>
+  <Footer />
 </Base>
 
 <style>
-  .bar, main { padding-inline: var(--gutter); max-width: 880px; margin-inline: auto; box-sizing: content-box; }
-  .bar { padding-block: 28px 0; }
-  .home { font: 20px var(--hand); color: var(--walnut); text-decoration: none; }
-  .home span { display: inline-block; transition: transform 0.3s var(--ease); }
+  .head { background: var(--c); color: var(--on-c); }
+  .head :focus-visible { outline-color: var(--on-c); }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px var(--gutter); }
+  .home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
+  .home span { display: inline-block; transition: transform var(--snap); }
+  .home:hover { color: inherit; }
   .home:hover span { transform: translateX(-4px); }
-  main { padding-block: 24px 120px; display: grid; gap: 40px; }
-
-  .head { position: relative; display: grid; gap: 10px; padding-block: 48px 8px; isolation: isolate; }
-  .wash { position: absolute; inset: 0 -8%; width: 116%; height: 100%; z-index: -1; overflow: visible; }
-  .eyebrow { font-size: 20px; }
-  h1 { font-size: clamp(44px, 8vw, 84px); line-height: 0.95; }
-  .tagline { font-size: clamp(18px, 2.2vw, 21px); max-width: 40ch; }
-  .meta { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 18px 0 0; }
-  .meta dt { font: 17px var(--hand); color: var(--walnut); }
-  .meta dd { margin: 0; font-size: 15px; }
-
-  .cover {
-    width: 100%; height: auto; max-height: 560px; object-fit: cover; object-position: top;
-    border: 1.5px solid var(--ink); border-radius: 22px 16px 26px 18px; background: var(--paper-light);
+  .who { font: 400 18px var(--display); }
+  .intro {
+    max-width: 1040px; margin-inline: auto; padding: 56px var(--gutter) 96px;
+    display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
+  }
+  /* The cover rides up over the header. */
+  .with-cover { --overlap: 150px; }
+  .with-cover .intro { padding-bottom: calc(var(--overlap) + 18px); }
+  .island { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: clamp(44px, 6vw, 80px); line-height: 1; }
+  .tagline { max-width: 46ch; font-size: 20px; line-height: 1.5; }
+  /* The header's bottom edge, notched like a pixel crenellation. */
+  .notch {
+    height: 8px; background: var(--c);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Crect width='16' height='8'/%3E%3C/svg%3E") 0 0 / 32px 8px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Crect width='16' height='8'/%3E%3C/svg%3E") 0 0 / 32px 8px repeat-x;
   }
 
-  .summary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .summary li {
-    display: grid; gap: 6px; align-content: start; padding: 18px 20px;
-    background: var(--paper-light); border-radius: 22px 16px 24px 18px;
-    box-shadow: inset 0 4px 0 color-mix(in srgb, var(--c) 70%, transparent);
+  main {
+    max-width: 1040px; margin-inline: auto; padding: 56px var(--gutter) 96px;
+    display: flex; flex-direction: column; gap: 56px;
   }
-  .summary .hand { font-size: 21px; }
-  .summary p { font-size: 15px; line-height: 1.5; }
+  .with-cover main { padding-top: 0; }
+  .cover { margin-top: calc(-1 * var(--overlap)); padding: 10px; box-shadow: var(--outline), 8px 8px 0 var(--ink); }
+  .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 
-  .end { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 24px; }
-  .home-link { font: 20px var(--hand); color: var(--walnut); text-decoration: none; }
-  .home-link span { display: inline-block; transition: transform 0.3s var(--ease); }
+  .meta {
+    margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;
+    padding-bottom: 32px; border-bottom: 2px dashed var(--line);
+  }
+  .meta div { display: flex; flex-direction: column; gap: 6px; }
+  .meta dt { font-size: 11px; color: var(--muted); }
+  .meta dd { margin: 0; font-size: 16px; }
+
+  .summary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
+  .summary li { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: var(--c); color: var(--on-c); }
+  .summary h2 { font-size: 22px; font-weight: 400; }
+  .summary p { font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+
+  .end { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
+  .next { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px 32px; color: var(--ink); text-decoration: none; }
+  .next:hover { color: var(--ink); }
+  .next-text { display: flex; flex-direction: column; gap: 8px; }
+  .next-text > .label { color: var(--rust); }
+  .next .name { display: flex; align-items: center; gap: 12px; font: 400 30px/1.1 var(--display); }
+  .next .blurb { font-size: 15px; color: var(--muted); }
+  .next .arrow { font-size: 20px; }
+  .home-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
+  .home-link span { display: inline-block; transition: transform var(--snap); }
   .home-link:hover span { transform: translateX(-4px); }
-  .next {
-    display: grid; gap: 2px; text-decoration: none;
-    padding: 20px 26px; border: 1.5px solid var(--ink); border-radius: 26px 20px 28px 22px;
-    background: color-mix(in srgb, var(--n) 22%, var(--paper));
-    transition: transform 0.4s var(--ease), background 0.4s;
+
+  @media (max-width: 560px) {
+    .with-cover { --overlap: 72px; }
+    .intro { padding-top: 32px; }
+    .who { display: none; }
+    .tagline { font-size: 18px; }
+    main { gap: 40px; }
+    .next { padding: 20px; }
+    .next .name { font-size: 24px; }
   }
-  .next:hover { transform: rotate(-1deg) translateY(-2px); background: color-mix(in srgb, var(--n) 40%, var(--paper)); }
-  .next .hand { font-size: 19px; }
-  .next b { font: 400 28px var(--display); }
-  .next small { color: var(--muted); font-size: 14px; }
 </style>
