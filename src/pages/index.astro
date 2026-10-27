@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import RiverNav from '../components/RiverNav.astro';
 import Archipelago from '../components/Archipelago.astro';
 import PlayGrid from '../components/PlayGrid.astro';
+import Footer from '../components/Footer.astro';
 ---
 <Base>
   <Hero />
@@ -11,8 +12,8 @@ import PlayGrid from '../components/PlayGrid.astro';
   <main>
     <section class="stop" id="hello">
       <header>
-        <span class="hand eyebrow">home port</span>
-        <h2>Hello, I build things.</h2>
+        <span class="label eyebrow">home port</span>
+        <h2 class="big">Hello, I build things.</h2>
       </header>
       <div class="lede">
         <p>
@@ -28,18 +29,18 @@ import PlayGrid from '../components/PlayGrid.astro';
         <h2>About</h2>
       </header>
       <ol class="timeline">
-        <li><span class="yr">Jul 2026 – now</span><span><b>Web Developer</b><small>0Footprint · Vancouver</small></span></li>
-        <li><span class="yr">May – Aug 2024</span><span><b>Data Analyst Intern</b><small>ICBC · Road Safety team. Data pipelines and a traffic simulation for a 10-year road safety study</small></span></li>
-        <li><span class="yr">Sep – Dec 2023</span><span><b>Exchange semester, Business Administration</b><small>The University of Hong Kong</small></span></li>
-        <li><span class="yr">Jan – Apr 2022</span><span><b>Research Software Developer Intern</b><small>National Research Council Canada · Telescope team. Detector analysis for the CCAT-prime telescope, published on arXiv</small></span></li>
-        <li><span class="yr">2020 – 2025</span><span><b>BASc, Engineering Physics</b><small>University of British Columbia</small></span></li>
+        <li><span class="yr label">Jul 2026 – now</span><span><b>Web Developer</b><small>0Footprint · Vancouver</small></span></li>
+        <li><span class="yr label">May – Aug 2024</span><span><b>Data Analyst Intern</b><small>ICBC · Road Safety team. Data pipelines and a traffic simulation for a 10-year road safety study</small></span></li>
+        <li><span class="yr label">Sep – Dec 2023</span><span><b>Exchange semester, Business Administration</b><small>The University of Hong Kong</small></span></li>
+        <li><span class="yr label">Jan – Apr 2022</span><span><b>Research Software Developer Intern</b><small>National Research Council Canada · Telescope team. Detector analysis for the CCAT-prime telescope, published on arXiv</small></span></li>
+        <li><span class="yr label">2020 – 2025</span><span><b>BASc, Engineering Physics</b><small>University of British Columbia</small></span></li>
       </ol>
-      <a class="btn" href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Read my resume (PDF) <span aria-hidden="true">↗</span></a>
+      <a class="btn label" href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Read my resume (PDF) <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="stop" id="work">
       <header>
-        <span class="hand eyebrow">the archipelago</span>
+        <span class="label eyebrow">the archipelago</span>
         <h2>Work</h2>
         <p class="lede">Six islands, six case studies. Pick one to dock.</p>
       </header>
@@ -48,49 +49,51 @@ import PlayGrid from '../components/PlayGrid.astro';
 
     <section class="stop" id="play">
       <header>
-        <span class="hand eyebrow">the side quests</span>
+        <span class="label eyebrow">the side quests</span>
         <h2>Play</h2>
         <p class="lede">Watercolours, prints and machined things I made because I wanted to.</p>
       </header>
       <PlayGrid />
     </section>
   </main>
-  <footer>
-    <p>Made by hand in Vancouver · <a href="https://www.linkedin.com/in/jesslyn-devina-bb1710211/">LinkedIn</a> · <a href="mailto:jesslynariyadev@gmail.com">Email</a></p>
-  </footer>
+  <Footer />
 </Base>
 
 <style>
-  main, footer { padding-left: var(--nav-w); padding-right: var(--gutter); }
-  .stop { padding-block: 96px; display: grid; gap: 28px; max-width: 960px; scroll-margin-top: 24px; }
-  .stop > header { display: grid; gap: 6px; }
-  .eyebrow { font-size: 20px; }
-  h2 { font-size: clamp(32px, 4.5vw, 48px); line-height: 1.05; }
-  .lede { font-size: 18px; color: var(--muted); max-width: 60ch; }
-  div.lede { display: grid; gap: 14px; }
+  main { padding-left: var(--nav-w); padding-right: var(--gutter); }
+  .stop { padding-bottom: 96px; display: grid; gap: 28px; max-width: 960px; scroll-margin-top: 24px; }
+  #hello { padding-top: 96px; gap: 24px; }
+  .stop > header { display: grid; gap: 10px; justify-items: start; }
+  h2 { font-size: 40px; line-height: 1.1; }
+  h2.big { font-size: clamp(36px, 4.5vw, 56px); line-height: 1.05; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+  div.lede { display: grid; gap: 14px; color: var(--ink-soft); }
 
-  .timeline { list-style: none; margin: 0; padding: 0; border-top: 1.5px dashed var(--sea-deep); max-width: 720px; }
+  .timeline { list-style: none; margin: 0; padding: 0; border-top: 2px dashed var(--line); max-width: 760px; }
   .timeline li {
-    display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: baseline;
-    padding-block: 16px; border-bottom: 1.5px dashed var(--sea-deep);
+    display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline;
+    padding-block: 18px; border-bottom: 2px dashed var(--line);
   }
-  .timeline b { font: 400 21px/1.2 var(--display); }
-  .timeline small { display: block; color: var(--muted); font-size: 14px; }
-  .yr { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .timeline b { display: block; font: 400 21px/1.2 var(--display); }
+  .timeline small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+  .yr { font-size: 11px; color: var(--muted); }
   .btn {
-    justify-self: start; display: inline-flex; gap: 10px; align-items: center; padding: 11px 20px;
-    background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 999px; font-size: 15px;
-    transition: background 0.3s;
+    justify-self: start; display: inline-flex; gap: 10px; align-items: center; min-height: 44px; padding: 12px 18px;
+    background: var(--ink); color: var(--offwhite); text-decoration: none; font-size: 13px; box-shadow: var(--outline);
+    transition: transform var(--snap), box-shadow var(--snap), background var(--snap);
   }
-  .btn:hover { background: var(--walnut); }
-  footer { padding-block: 48px 120px; color: var(--muted); font-size: 14px; }
-  footer a { color: var(--walnut); }
+  .btn:hover, .btn:focus-visible {
+    background: var(--orange); color: var(--ink);
+    transform: translate(-2px, -2px); box-shadow: var(--outline), 4px 4px 0 var(--ink);
+  }
 
   @media (max-width: 760px) {
-    main, footer { padding-left: 16px; padding-right: 16px; }
-    footer { padding-bottom: 120px; }
+    main { padding-left: 16px; padding-right: 16px; }
+    #hello { padding-top: 56px; }
+    .stop { padding-bottom: 64px; }
+    h2 { font-size: 34px; }
   }
   @media (max-width: 520px) {
-    .timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 </style>
