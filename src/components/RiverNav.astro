@@ -83,16 +83,14 @@ import { stops } from '../data/voyage';
     });
   }
 
-  // Map scroll position to a point on the channel, interpolating between stops.
+  // The section under the middle of the screen is the stop you're at.
   let boatAt = 0, target = 0;
   function track() {
     const mid = scrollY + innerHeight * 0.45;
     const tops = sections.map((s) => s.offsetTop);
     let i = 0;
     while (i < tops.length - 1 && mid >= tops[i + 1]) i++;
-    const end = i < tops.length - 1 ? tops[i + 1] : tops[i] + sections[i].offsetHeight;
-    const f = Math.max(0, Math.min(1, (mid - tops[i]) / (end - tops[i])));
-    target = mid < tops[0] ? 0 : Math.min(i + f, stops.length - 1);
+    target = i; // the boat slides to the stop you're at
     const here = mid >= tops[0] ? i : -1;
     visible.forEach((s, k) => s.classList.toggle('here', k === here));
     hidden.forEach((a, k) => (k === here ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
