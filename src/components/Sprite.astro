@@ -13,7 +13,7 @@ interface Props {
 const { name, scale, colour, label, class: className, ...rest } = Astro.props;
 if (!Number.isInteger(scale)) throw new Error(`Sprite ${name}: scale must be a whole number, got ${scale}`);
 const s = sprites[name];
-const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
 ---
 <svg
   class:list={['sprite', className]}
