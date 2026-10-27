@@ -27,10 +27,10 @@ export const sprites = {
       [21, 11, 1, 1, woodDark], [22, 12, 1, 1, woodDark], [22, 13, 3, 2, woodDark],
     ],
   },
-  // 9×6: the little boat on the nav channel.
+  // 9×6: the little boat on the nav channel, with Jesslyn's hair and ponytail.
   miniboat: {
     w: 9, h: 6,
-    rects: () => [[4, 0, 2, 2, skin], [3, 2, 4, 2, orange], [0, 4, 9, 1, wood], [1, 5, 7, 1, wood]],
+    rects: () => [[4, 0, 2, 1, ink], [3, 0, 1, 2, ink], [4, 1, 2, 1, skin], [3, 2, 4, 2, orange], [0, 4, 9, 1, wood], [1, 5, 7, 1, wood]],
   },
   cloud: {
     w: 16, h: 5,
