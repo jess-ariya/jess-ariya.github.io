@@ -16,5 +16,6 @@ export default defineConfig({
     '/resume': '/#about',
     '/3dprints': '/#play',
     '/sillyprojects': '/#play',
+    '/projects/orangeTree': '/projects/logbook/',
   },
 });
