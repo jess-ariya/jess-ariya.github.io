@@ -1,0 +1,33 @@
+---
+// A strip of sea along the bottom of every page.
+---
+<footer class="foot">
+  <div class="strip" aria-hidden="true">
+    <span style="left:14%;top:16px;width:16px"></span>
+    <span style="left:48%;top:32px;width:8px"></span>
+    <span style="left:77%;top:12px;width:12px"></span>
+  </div>
+  <div class="band">
+    <p class="links">
+      <a href="https://www.linkedin.com/in/jesslyn-devina-bb1710211/">LinkedIn</a>
+      <a href="mailto:jesslynariyadev@gmail.com">Email</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .strip { position: relative; height: 56px; background: var(--sea); overflow: hidden; }
+  .strip span { position: absolute; height: 4px; background: var(--paper); }
+  .band {
+    display: flex; justify-content: flex-end; align-items: center;
+    padding: 20px var(--gutter) 44px; background: var(--sea-deep); color: #1f2422; font-size: 14px;
+  }
+  .links { display: flex; gap: 20px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; color: #1f2422; }
+  .links a:hover { text-decoration-thickness: 4px; }
+  .links a:focus-visible { outline-color: #1f2422; }
+  /* Clear the phone nav bar on pages that have one. */
+  @media (max-width: 760px) {
+    :global(body:has([data-river])) .band { padding-bottom: calc(var(--bar-h) + 24px + env(safe-area-inset-bottom, 0px)); }
+  }
+</style>

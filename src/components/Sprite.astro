@@ -1,0 +1,28 @@
+---
+// Draws a sprite from src/lib/sprites.ts at a whole-number scale. Decorative unless given a label.
+import { sprites, type SpriteName } from '../lib/sprites';
+
+interface Props {
+  name: SpriteName;
+  scale: number;
+  colour?: string;
+  label?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { name, scale, colour, label, class: className, ...rest } = Astro.props;
+if (!Number.isInteger(scale)) throw new Error(`Sprite ${name}: scale must be a whole number, got ${scale}`);
+const s = sprites[name];
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+<svg
+  class:list={['sprite', className]}
+  viewBox={`0 0 ${s.w} ${s.h}`}
+  width={s.w * scale}
+  height={s.h * scale}
+  shape-rendering="crispEdges"
+  {...a11y}
+  {...rest}
+>
+  {s.rects(colour).map(([x, y, w, h, fill]) => <rect x={x} y={y} width={w} height={h} fill={fill} />)}
+</svg>

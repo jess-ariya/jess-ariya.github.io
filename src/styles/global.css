@@ -1,64 +1,74 @@
-/* Paint box: the only colours and type the site uses. Light-only by design. */
+/* Pixel edition palette and type: the only colours and fonts the site uses. Light-only by design. */
 :root {
   color-scheme: light;
-  --paper: #e7e4dd;
-  --paper-light: #efece6;
-  --bubble: #f4f2ec;
-  --stone: #d8d4cb;
+  --offwhite: #f6f5f1; /* page ground */
+  --paper: #ffffff; /* cards, bubbles */
+  --line: #dedbd3; /* dotted rules */
+  --ink: #2b2a26; /* text, outlines */
+  --ink-soft: #4a4842; /* long-form body text */
+  --muted: #67645c; /* secondary text */
+  --rust: #a34a12; /* labels, links: orange that passes 4.5:1 */
   --sea: #9db3b5;
+  --sea-mid: #8ea7aa;
   --sea-deep: #7e989b;
-  --leaf: #a9c178;
-  --moss: #5f7d43;
+  --glint: #d4dfe0;
   --orange: #e8873a;
-  --skin: #e9c9a9;
+  --leaf: #a9c178;
   --wood: #8c6446;
-  --walnut: #6b4a33;
-  --ink: #2b2a26;
-  --muted: #5e5c56;
+  --wood-dark: #6b4a33;
+  --skin: #e9c9a9;
+  --cloud: #e6e4de;
+  --chip: #eeece6;
 
-  --display: 'Young Serif', 'Iowan Old Style', Georgia, serif;
+  --display: 'Pixelify Sans', ui-monospace, monospace;
+  --label: 'Silkscreen', ui-monospace, monospace;
   --body: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --hand: 'Gochi Hand', 'Bradley Hand', 'Comic Sans MS', cursive;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* A 2px ink outline with the corner pixel knocked out, and the hard shadow a box gets when it lifts. */
+  --outline: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
+  --outline-lifted: var(--outline), 6px 6px 0 var(--ink);
+  --snap: 0.16s steps(2);
+
   --gutter: clamp(16px, 5vw, 64px);
-  --nav-w: 180px;
+  --nav-w: calc(var(--gutter) + 248px);
+  --bar-h: 76px; /* the phone nav bar */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--offwhite);
   color: var(--ink);
   font: 16px/1.65 var(--body);
   -webkit-font-smoothing: antialiased;
 }
-/* Paper grain */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: 0.07;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--walnut); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: -0.005em; }
+a { color: var(--rust); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
 p { margin: 0; }
-.hand { font-family: var(--hand); color: var(--walnut); }
+
+/* Small caps labels. Silkscreen never goes under 11px or into paragraphs. */
+.label { font-family: var(--label); font-size: 12px; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; }
+.eyebrow { color: var(--rust); }
+
+/* Boxes: notched outline at rest; lift 4px with a hard shadow on hover. */
+.px-box { background: var(--paper); box-shadow: var(--outline); }
+.px-lift { transition: transform var(--snap), box-shadow var(--snap); }
+.px-lift:hover, .px-lift:focus-visible { transform: translate(-4px, -4px); box-shadow: var(--outline-lifted); }
+
+.sprite { display: block; flex: none; }
+
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-/* Docking: same-origin page changes cross-fade, and an islet's preview grows into the case-study cover. */
+/* Docking: same-origin page changes cross-fade, and a card's image grows into the case-study cover. */
 @view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+::view-transition-group(*) { animation-duration: 0.36s; animation-timing-function: steps(6); }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

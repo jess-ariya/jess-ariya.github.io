@@ -1,132 +1,115 @@
 ---
-// A meandering river down the left edge (along the bottom on phones). Each stop is an island;
-// a small boat follows your scroll. Drawn client-side because its shape depends on the viewport.
+// A straight dotted channel: a rail down the left edge on desktop, a bar along the bottom on phones.
+// Each stop is a square marker; a small pixel boat slides to the section you're in.
+import Sprite from './Sprite.astro';
 import { stops } from '../data/voyage';
 ---
 <nav class="river" data-river aria-label="Sections">
-  <svg aria-hidden="true" data-river-svg></svg>
   <ul class="visually-hidden">
-    {stops.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+    {stops.map((s, i) => <li><a href={`#${s.id}`} data-stop-link={i}>{s.label}</a></li>)}
   </ul>
+  <div class="rail" aria-hidden="true">
+    <span class="channel"></span>
+    {stops.map((s, i) => (
+      <a class="stop label" href={`#${s.id}`} tabindex="-1" data-stop={i} style={`--c:${s.colour}`}>
+        <span class="mark"></span>{s.label}
+      </a>
+    ))}
+    <Sprite name="miniboat" scale={3} class="boat" data-boat />
+  </div>
 </nav>
 
 <style>
   .river {
-    position: fixed; left: 0; top: 0; bottom: 0; width: 150px; z-index: 20;
-    opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease);
+    position: fixed; left: var(--gutter); top: 50%; z-index: 20; transform: translateY(-50%);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s steps(3);
   }
   .river:global(.show) { opacity: 1; pointer-events: auto; }
-  svg { width: 100%; height: 100%; overflow: visible; }
-  .river :global(.isle) { cursor: pointer; }
-  .river :global(.isle .blob) { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; transition: fill 0.5s; }
-  .river :global(.isle.here .blob) { fill: var(--c); }
-  .river :global(.isle text) { font: 19px var(--hand); fill: var(--ink); }
-  .river :global(.isle:focus-visible) { outline: none; }
-  .river :global(.isle:focus-visible .blob) { stroke: var(--walnut); stroke-width: 2.5; }
+  .rail { position: relative; display: flex; flex-direction: column; padding-left: 40px; }
+  .channel { position: absolute; left: 45px; top: 24px; bottom: 24px; border-left: 2px dashed var(--sea); }
+  .stop { position: relative; display: flex; align-items: center; gap: 14px; min-height: 48px; padding-right: 8px; color: var(--muted); text-decoration: none; }
+  .stop:hover, .stop:global(.here) { color: var(--ink); }
+  .mark { position: relative; width: 12px; height: 12px; background: var(--offwhite); box-shadow: var(--outline); transition: background 0.2s steps(2); }
+  .stop:global(.here) .mark { background: var(--c); }
+  /* Keyboard focus lands on the hidden link list; the matching stop shows the ring. */
+  .stop:global(.focus) { outline: 2px solid var(--ink); outline-offset: 2px; color: var(--ink); }
+  .boat { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+
   @media (max-width: 760px) {
     .river {
-      top: auto; width: auto; right: 0; height: 84px;
-      background: linear-gradient(color-mix(in srgb, var(--paper) 0%, transparent), var(--paper) 22%);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      left: 0; right: 0; top: auto; bottom: 0; transform: none; opacity: 1; pointer-events: auto;
+      background: var(--offwhite); border-top: 2px solid var(--ink); padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--bar-h); padding-left: 0; }
+    .channel { left: 12.5%; right: 12.5%; top: 37px; bottom: auto; border-left: 0; border-top: 2px dashed var(--sea); }
+    .stop { flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 0; padding: 0 0 12px; font-size: 11px; }
+    .mark { width: 10px; height: 10px; }
   }
 </style>
 
 <script>
-  import { blob, seeded, smoothPath } from '../lib/blob';
   import { stops } from '../data/voyage';
 
-  const NS = 'http://www.w3.org/2000/svg';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bar = matchMedia('(max-width: 760px)');
   const nav = document.querySelector<HTMLElement>('[data-river]')!;
-  const root = nav.querySelector<SVGSVGElement>('[data-river-svg]')!;
+  const rail = nav.querySelector<HTMLElement>('.rail')!;
+  const boat = nav.querySelector<SVGSVGElement>('[data-boat]')!;
   const hero = document.getElementById('hero');
   const sections = stops.map((s) => document.getElementById(s.id)!);
-  const isleAt = [0.08, 0.36, 0.64, 0.9]; // where each stop sits along the river, 0–1
+  const visible = [...nav.querySelectorAll<HTMLElement>('[data-stop]')];
+  const hidden = [...nav.querySelectorAll<HTMLAnchorElement>('[data-stop-link]')];
+  const snap = (v: number) => Math.round(v / 4) * 4;
 
-  const svg = (tag: string, attrs: Record<string, string | number>, parent: Element) => {
-    const n = document.createElementNS(NS, tag);
-    for (const k in attrs) n.setAttribute(k, String(attrs[k]));
-    parent.appendChild(n);
-    return n;
-  };
+  const go = (i: number) => sections[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  [visible, hidden].forEach((links) =>
+    links.forEach((a, i) => {
+      a.addEventListener('click', (e) => { e.preventDefault(); go(i); });
+      a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); go(i); } });
+    }));
+  hidden.forEach((a, i) => {
+    a.addEventListener('focus', () => visible[i].classList.add('focus'));
+    a.addEventListener('blur', () => visible[i].classList.remove('focus'));
+  });
 
-  let path: SVGPathElement, length = 0, boat: SVGGElement, isles: SVGGElement[] = [];
-
-  function draw() {
-    root.replaceChildren();
-    const horizontal = innerWidth <= 760;
-    const W = horizontal ? innerWidth : 150, H = horizontal ? 84 : innerHeight;
-    root.setAttribute('viewBox', `0 0 ${W} ${H}`);
-
-    // Sine meander plus noise, so it never looks ruled or symmetrical.
-    const rnd = seeded(42), span = horizontal ? W : H, amp = horizontal ? 14 : 26, n = 9;
-    const pts: [number, number][] = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, along = 30 + t * (span - 60);
-      const lateral = Math.sin(t * Math.PI * 2.6 + 0.6) * amp + (rnd() - 0.5) * amp * 0.9;
-      pts.push(horizontal ? [along, 30 + lateral * 0.45] : [80 + lateral, along]);
-    }
-    const d = smoothPath(pts);
-    svg('path', { d, fill: 'none', stroke: '#9DB3B5', 'stroke-width': horizontal ? 12 : 16, 'stroke-linecap': 'round', opacity: 0.55, filter: 'url(#wc)' }, root);
-    path = svg('path', { d, fill: 'none', stroke: '#2B2A26', 'stroke-width': 1.2, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round', opacity: 0.6 }, root) as SVGPathElement;
-    length = path.getTotalLength();
-
-    isles = stops.map((stop, i) => {
-      const p = path.getPointAtLength(isleAt[i] * length);
-      const side = i % 2 ? 1 : -1;
-      const big = 'big' in stop && stop.big;
-      const g = svg('g', { class: 'isle', tabindex: 0, role: 'link', 'aria-label': stop.label, style: `--c:${stop.colour}` }, root) as SVGGElement;
-      const r = (big ? 15 : 11) * (horizontal ? 0.8 : 1);
-      const x = horizontal ? p.x : p.x + side * 22, y = p.y; // on the bottom strip islands sit on the river
-      svg('path', { class: 'blob', d: blob(x, y, r, 0.3, 8, 100 + i * 7), filter: 'url(#wobble)' }, g);
-      if (big && !horizontal) {
-        [[-16, -18], [18, -14], [-14, 20]].forEach(([dx, dy], k) =>
-          svg('path', { class: 'blob', d: blob(x + dx, y + dy, 5, 0.3, 7, 300 + k), filter: 'url(#wobble)' }, g));
-      }
-      const label = svg('text', horizontal
-        ? { x, y: y + r + 20, 'text-anchor': 'middle' }
-        : { x: Math.max(x, p.x) + r * 1.3 + 8, y: y + 5, 'text-anchor': 'start' }, g); // labels always right, so none clip at the edge
-      label.textContent = stop.label;
-      const go = () => sections[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-      g.addEventListener('click', go);
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      return g;
+  // Where the boat sits for each stop, in rail pixels: beside the marker on the rail, on top of it on the bar.
+  let spots: { x: number; y: number }[] = [];
+  function measure() {
+    const r = rail.getBoundingClientRect();
+    spots = visible.map((stop) => {
+      const m = stop.querySelector('.mark')!.getBoundingClientRect();
+      const cx = m.left + m.width / 2 - r.left, cy = m.top + m.height / 2 - r.top;
+      return bar.matches ? { x: cx - boat.clientWidth / 2, y: m.bottom - r.top - boat.clientHeight + 4 } : { x: 0, y: cy - boat.clientHeight / 2 };
     });
-
-    boat = svg('g', {}, root) as SVGGElement;
-    const b = svg('g', { transform: 'translate(-14 -14)' }, boat);
-    svg('path', { d: 'M2 16 Q14 14 26 16 Q23 24 14 24 Q5 24 2 16Z', fill: '#8C6446', stroke: '#2B2A26', 'stroke-width': 1.2 }, b);
-    svg('circle', { cx: 14, cy: 7, r: 4, fill: '#E9C9A9', stroke: '#2B2A26', 'stroke-width': 1 }, b);
-    svg('path', { d: 'M10 16 q 4 -8 8 0', fill: '#E8873A' }, b);
   }
 
-  // Map scroll position to a point on the river, interpolating between islands.
+  // The section under the middle of the screen is the stop you're at.
   let boatAt = 0, target = 0;
   function track() {
     const mid = scrollY + innerHeight * 0.45;
     const tops = sections.map((s) => s.offsetTop);
     let i = 0;
     while (i < tops.length - 1 && mid >= tops[i + 1]) i++;
-    const end = i < tops.length - 1 ? tops[i + 1] : tops[i] + sections[i].offsetHeight;
-    const f = Math.max(0, Math.min(1, (mid - tops[i]) / (end - tops[i])));
-    const from = isleAt[i], to = i < isleAt.length - 1 ? isleAt[i + 1] : 0.98;
-    target = mid < tops[0] ? isleAt[0] : from + (to - from) * f;
-    isles.forEach((g, k) => g.classList.toggle('here', k === i && mid >= tops[0]));
+    target = i; // the boat slides to the stop you're at
+    const here = mid >= tops[0] ? i : -1;
+    visible.forEach((s, k) => s.classList.toggle('here', k === here));
+    hidden.forEach((a, k) => (k === here ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
     nav.classList.toggle('show', scrollY > (hero ? hero.offsetHeight * 0.7 : 0));
   }
 
-  function frame(now: number) {
+  function frame() {
     boatAt += (target - boatAt) * (reduce ? 1 : 0.08);
-    const p = path.getPointAtLength(boatAt * length);
-    const bob = reduce ? 0 : Math.sin((now / 1000) * 2.4) * 1.2;
-    boat.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y + bob).toFixed(1)})`);
+    const i = Math.min(Math.floor(boatAt), spots.length - 2), k = boatAt - i;
+    const a = spots[i], b = spots[i + 1];
+    boat.style.transform = `translate(${snap(a.x + (b.x - a.x) * k)}px, ${snap(a.y + (b.y - a.y) * k)}px)`;
     requestAnimationFrame(frame);
   }
 
-  draw();
+  measure();
   track();
+  boatAt = target;
   addEventListener('scroll', track, { passive: true });
-  addEventListener('resize', () => { draw(); track(); });
+  addEventListener('resize', () => { measure(); track(); });
+  document.fonts?.ready.then(measure);
   requestAnimationFrame(frame);
 </script>
