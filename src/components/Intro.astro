@@ -4,7 +4,7 @@ import { blobPath } from '../lib/blob';
 import { projects } from '../data/projects';
 
 // Where each drop rests on the 520×560 plate, and its size.
-const spots = [[140, 150, 74], [370, 130, 62], [262, 290, 86], [120, 420, 58], [400, 360, 68], [300, 470, 50]];
+const spots = [[130, 130, 70], [380, 120, 58], [250, 300, 78], [110, 440, 54], [410, 340, 62], [300, 480, 44]];
 const drops = projects.map((p, i) => {
   const [cx, cy, r] = spots[i % spots.length];
   return { ...p, cx, cy, r, seed: i + 3, num: String(i + 1).padStart(2, '0') };
