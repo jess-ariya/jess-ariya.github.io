@@ -1,10 +1,12 @@
 ---
-// A case study: a header in the project's colour with a notched pixel edge, the cover overlapping it,
-// a problem → process → outcome summary, then the full write-up. Served at the project's original URL.
+// A case study as a drawing sheet: a framed header with the project's ink behind its cover, a title block,
+// the problem → process → outcome summary set as newspaper columns, then the write-up beside a contents list.
+// Served at the project's original URL.
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Sprite from '../components/Sprite.astro';
+import Masthead from '../components/Masthead.astro';
+import Ink from '../components/Ink.astro';
 import Footer from '../components/Footer.astro';
 import { projects } from '../data/projects';
 import '../styles/prose.css';
@@ -19,8 +21,9 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props;
 const d = page.data;
-const { Content } = await render(page);
+const { Content, headings } = await render(page);
 const title = d.title.replace(/\p{Extended_Pictographic}/gu, '').trim();
+const contents = headings.filter((h) => h.depth === 2);
 
 const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/work/*', { eager: true });
 const cover = d.cover ? covers[`../assets/work/${d.cover}`]?.default : undefined;
@@ -28,155 +31,164 @@ const cover = d.cover ? covers[`../assets/work/${d.cover}`]?.default : undefined
 const meta = [['Role', d.role], ['Tools', d.stack], ['When', d.when]].filter(([, v]) => v) as [string, string][];
 const summary = [['Problem', d.problem], ['Process', d.process], ['Outcome', d.outcome]].filter(([, v]) => v) as [string, string][];
 
-// Next island along the Work route (featured projects only).
+// The next sheet in the register (featured projects only).
 const here = projects.findIndex((p) => p.href === d.permalink);
 const next = here >= 0 ? projects[(here + 1) % projects.length] : undefined;
 const slug = d.permalink.split('/').filter(Boolean).pop();
 const pad = (n: number) => String(n).padStart(2, '0');
-
-// Header text is white or ink, whichever contrasts more with the project colour.
-const luminance = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const L = luminance(d.colour);
-const onColour = 1.05 / (L + 0.05) >= (L + 0.05) / (luminance('#2B2A26') + 0.05) ? '#FFFFFF' : '#2B2A26';
+const tags = here >= 0 ? projects[here].tags : undefined;
 ---
 <Base title={title} description={d.tagline}>
-  <div class:list={['page', { 'with-cover': cover }]} style={`--c:${d.colour};--on-c:${onColour}`}>
-    <header class="head">
-      <div class="bar">
-        <a href="/#work" class="label home"><span aria-hidden="true">←</span> back to the voyage</a>
-        <span class="who">Jesslyn Devina</span>
-      </div>
-      <div class="intro">
-        {here >= 0 && (
-          <span class="island">
-            <Sprite name="island" scale={4} colour={onColour} />
-            <span class="label">Island {pad(here + 1)} of {pad(projects.length)}</span>
-          </span>
-        )}
-        <h1>{title}</h1>
-        <p class="tagline">{d.tagline}</p>
-      </div>
-    </header>
-    <div class="notch" aria-hidden="true"></div>
+  <Masthead variant="case" />
 
-    <main>
-      {cover && (
-        <div class="cover px-box">
-          <Image src={cover} alt="" width={1200} format="webp" style={`view-transition-name: cover-${slug}`} />
+  <main id="main" style={`--c:${d.colour}`}>
+    <div class="wrap">
+      <header class:list={['sheet', 'sheet-frame', { 'has-cover': cover }]} data-ink-host>
+        <div class="intro">
+          <span class="label" data-reveal>{here >= 0 ? `Sheet ${pad(here + 1)} of ${pad(projects.length)}` : 'Smaller project'}{tags && ` · ${tags}`}</span>
+          <h1 class="display-xl" data-reveal style={`--i:1; view-transition-name: title-${slug}`}>{title}</h1>
+          <p class="lede" data-reveal style="--i:2">{d.tagline}</p>
         </div>
-      )}
-
-      {meta.length > 0 && (
-        <dl class="meta">
-          {meta.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      )}
+        <div class="art" aria-hidden={cover ? undefined : 'true'}>
+          <Ink colour={d.colour} w={560} h={420} r={170} rOn={186} seed={(here + 2) * 3} follow margin={190} sx={1.15} sy={0.85} class="art-ink" />
+          {cover && (
+            <figure class="cover" data-reveal style="--i:2">
+              <Image src={cover} alt="" width={1200} format="webp" />
+              <figcaption class="label-s">Fig. 00 · {title}</figcaption>
+            </figure>
+          )}
+        </div>
+        {meta.length > 0 && (
+          <dl class="block">
+            {meta.map(([k, v]) => <div><dt class="label-s">{k}</dt><dd>{v}</dd></div>)}
+            <div><dt class="label-s">Ink</dt><dd><span class="swatch" aria-hidden="true"></span>{d.colour.toUpperCase()}</dd></div>
+          </dl>
+        )}
+      </header>
 
       {summary.length > 0 && (
-        <ol class="summary">
+        <section class="summary" aria-label="Summary">
           {summary.map(([k, v], i) => (
-            <li class="px-box">
-              <span class="step"><span class="num label" aria-hidden="true">{i + 1}</span><h2>{k}</h2></span>
+            <div class="col" data-reveal style={`--i:${i}`}>
+              <h2 class="label">{pad(i + 1)} — {k}</h2>
               <p>{v}</p>
-            </li>
+            </div>
           ))}
-        </ol>
+        </section>
       )}
 
-      <article class="prose">
-        <Content />
-      </article>
-
-      <nav class="end" aria-label="More">
-        {next && (
-          <a class="next px-box px-lift" href={next.href}>
-            <span class="next-text">
-              <span class="label">next island</span>
-              <span class="name"><Sprite name="island" scale={4} colour={next.colour} />{next.name}</span>
-              <span class="blurb">{next.blurb}</span>
-            </span>
-            <span class="label arrow" aria-hidden="true">→</span>
-          </a>
+      <div class="body grid12">
+        {contents.length > 1 && (
+          <aside class="toc">
+            <nav aria-label="On this sheet">
+              <span class="label-s">On this sheet</span>
+              <ol>
+                {contents.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug}><span class="sq" aria-hidden="true"></span>{h.text}</a></li>)}
+              </ol>
+            </nav>
+          </aside>
         )}
-        <a class="label home-link" href="/"><span aria-hidden="true">←</span> back to the home port</a>
-      </nav>
-    </main>
-  </div>
+        <article class="prose">
+          <Content />
+        </article>
+      </div>
+
+      {next && (
+        <a class="next" href={next.href} data-ink-host>
+          <span class="label">Next sheet · {pad(projects.indexOf(next) + 1)} of {pad(projects.length)}</span>
+          <span class="next-main">
+            <span class="name">{next.name} <span aria-hidden="true">→</span></span>
+            <span class="blurb">{next.blurb}</span>
+          </span>
+          <Ink colour={next.colour} w={300} h={200} r={46} rOn={92} seed={projects.indexOf(next) + 1} follow margin={70} class="next-ink" />
+        </a>
+      )}
+      <p class="home"><a href="/"><span aria-hidden="true">←</span> Back to the index</a></p>
+    </div>
+  </main>
   <Footer />
 </Base>
 
+<script>
+  // Mark the section you're reading in the contents list.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const targets = links.map((a) => document.getElementById(a.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  function mark() {
+    let current = targets[0];
+    for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.35) current = t;
+    links.forEach((a) => (a.dataset.toc === current?.id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+  }
+  if (links.length) { addEventListener('scroll', mark, { passive: true }); mark(); }
+</script>
+
 <style>
-  .head { background: var(--c); color: var(--on-c); }
-  .head :focus-visible { outline-color: var(--on-c); }
-  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px var(--gutter); }
-  .home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
-  .home span { display: inline-block; transition: transform var(--snap); }
-  .home:hover { color: inherit; }
-  .home:hover span { transform: translateX(-4px); }
-  .who { font: 400 18px var(--display); }
-  .intro {
-    max-width: 1040px; margin-inline: auto; padding: 56px var(--gutter) 96px;
-    display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
+  .sheet {
+    position: relative; margin-top: 40px; padding: clamp(24px, 4vw, 56px);
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px var(--gutter); overflow: hidden;
   }
-  /* The cover rides up over the header. */
-  .with-cover { --overlap: 150px; }
-  .with-cover .intro { padding-bottom: calc(var(--overlap) + 18px); }
-  .island { display: flex; align-items: center; gap: 12px; }
-  h1 { font-size: clamp(44px, 6vw, 80px); line-height: 1; }
-  .tagline { max-width: 46ch; font-size: 20px; line-height: 1.5; }
-  /* The header's bottom edge, notched like a pixel crenellation. */
-  .notch {
-    height: 8px; background: var(--c);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Crect width='16' height='8'/%3E%3C/svg%3E") 0 0 / 32px 8px repeat-x;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Crect width='16' height='8'/%3E%3C/svg%3E") 0 0 / 32px 8px repeat-x;
+  .intro { grid-column: span 6; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 24px; padding-top: 16px; }
+  .intro h1 { max-width: 11ch; font-size: clamp(48px, 5.6vw, 84px); overflow-wrap: anywhere; }
+  .intro .lede { max-width: 34ch; }
+  .art { grid-column: span 6; position: relative; min-height: 440px; }
+  .art :global(.art-ink) { position: absolute; inset: -40px -40px auto auto; width: calc(100% + 80px); height: calc(100% + 80px); }
+  .sheet:not(.has-cover) .art :global(.art-ink) { inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); }
+  /* The cover sits low and to the right so the project's ink shows above and beside it. */
+  .cover { position: absolute; left: 16%; right: 0; top: 104px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .cover :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--ink); background: #fff; }
+  .block {
+    grid-column: 1 / -1; position: relative; z-index: 1; margin: 16px 0 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border: 1px solid var(--ink); background: var(--sheet);
   }
+  .block div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-right: 1px solid var(--rule); }
+  .block div:last-child { border-right: 0; }
+  .block dd { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.45; }
+  .swatch { width: 14px; height: 14px; flex: none; background: var(--c); }
 
-  main {
-    max-width: 1040px; margin-inline: auto; padding: 56px var(--gutter) 96px;
-    display: flex; flex-direction: column; gap: 56px;
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 96px; border-top: 1px solid var(--ink); }
+  .col { display: flex; flex-direction: column; gap: 14px; padding: 24px 28px 8px 0; margin-right: 28px; border-right: 1px solid var(--rule); }
+  .col:last-child { border-right: 0; margin-right: 0; }
+  .col h2 { font-family: var(--font-label); }
+  .col p { font-family: var(--font-display); font-size: 24px; line-height: 1.3; letter-spacing: -0.01em; }
+
+  .body { padding-top: 120px; align-items: start; }
+  .toc { grid-column: span 3; position: sticky; top: calc(var(--bar-h) + 32px); }
+  .toc nav { display: flex; flex-direction: column; gap: 2px; }
+  .toc .label-s { padding-bottom: 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: flex; align-items: baseline; gap: 10px; min-height: 36px; padding: 6px 0; font-size: 14px; line-height: 1.4; color: var(--graphite); text-decoration: none; }
+  .toc a:hover { color: var(--ink); }
+  .toc .sq { width: 8px; height: 8px; flex: none; background: var(--rule); transition: background var(--t-fast) var(--ease-out); }
+  .toc a[aria-current] { color: var(--ink); }
+  .toc a[aria-current] .sq { background: var(--signal); }
+  .prose { grid-column: 4 / span 8; }
+  .body:not(:has(.toc)) .prose { grid-column: 3 / span 8; }
+
+  .next {
+    position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: center;
+    margin-top: 144px; padding: 40px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); color: var(--ink); text-decoration: none;
   }
-  .with-cover main { padding-top: 0; }
-  .cover { margin-top: calc(-1 * var(--overlap)); padding: 10px; box-shadow: var(--outline), 8px 8px 0 var(--ink); }
-  .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .next .label { grid-column: span 3; }
+  .next-main { grid-column: span 6; display: flex; flex-direction: column; gap: 10px; }
+  .next .name { font-family: var(--font-display); font-size: clamp(44px, 5.6vw, 80px); line-height: 1; letter-spacing: -0.025em; transition: transform var(--t-base) var(--ease-out); }
+  .next .blurb { font-size: 17px; color: var(--graphite); }
+  .next:hover .name, .next:focus-visible .name, .next:global(.is-focus) .name { transform: translateX(8px); }
+  .next :global(.next-ink) { grid-column: span 3; width: 100%; height: 200px; }
+  .home { padding: 32px 0 96px; }
+  .home a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
 
-  .meta {
-    margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;
-    padding-bottom: 32px; border-bottom: 2px dashed var(--line);
-  }
-  .meta div { display: flex; flex-direction: column; gap: 6px; }
-  .meta dt { font-size: 11px; color: var(--muted); }
-  .meta dd { margin: 0; font-size: 16px; }
-
-  .summary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
-  .summary li { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
-  .step { display: flex; align-items: center; gap: 10px; }
-  .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: var(--c); color: var(--on-c); }
-  .summary h2 { font-size: 22px; font-weight: 400; }
-  .summary p { font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
-
-  .end { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
-  .next { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px 32px; color: var(--ink); text-decoration: none; }
-  .next:hover { color: var(--ink); }
-  .next-text { display: flex; flex-direction: column; gap: 8px; }
-  .next-text > .label { color: var(--rust); }
-  .next .name { display: flex; align-items: center; gap: 12px; font: 400 30px/1.1 var(--display); }
-  .next .blurb { font-size: 15px; color: var(--muted); }
-  .next .arrow { font-size: 20px; }
-  .home-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
-  .home-link span { display: inline-block; transition: transform var(--snap); }
-  .home-link:hover span { transform: translateX(-4px); }
-
-  @media (max-width: 560px) {
-    .with-cover { --overlap: 72px; }
-    .intro { padding-top: 32px; }
-    .who { display: none; }
-    .tagline { font-size: 18px; }
-    main { gap: 40px; }
-    .next { padding: 20px; }
-    .next .name { font-size: 24px; }
+  @media (max-width: 900px) {
+    .intro, .art { grid-column: 1 / -1; }
+    .art { min-height: 0; }
+    .cover { position: relative; left: 0; top: 0; margin-top: 48px; }
+    .sheet:not(.has-cover) .art { min-height: 160px; }
+    .summary { grid-template-columns: minmax(0, 1fr); margin-top: 64px; }
+    .col { margin-right: 0; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+    .col p { font-size: 21px; }
+    .body { padding-top: 64px; }
+    .toc { display: none; }
+    .prose, .body:not(:has(.toc)) .prose { grid-column: 1 / -1; }
+    .next { margin-top: 96px; }
+    .next .label, .next-main { grid-column: 1 / -1; }
+    .next :global(.next-ink) { display: none; }
   }
 </style>

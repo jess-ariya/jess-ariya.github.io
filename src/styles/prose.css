@@ -1,73 +1,79 @@
-/* Long-form project pages. Covers the markup carried over from the old site. --c is the project colour. */
-.prose { max-width: 720px; display: flow-root; font-size: 17px; line-height: 1.7; color: #3a3934; }
-.prose > * + * { margin-top: 20px; }
-.prose h1, .prose h2, .prose h3 { color: var(--ink); line-height: 1.15; }
-.prose h1 { font-size: clamp(30px, 4vw, 40px); margin-top: 56px; }
-.prose h2 { font-size: 32px; margin-top: 44px; }
-.prose h3 { font-size: 22px; margin-top: 36px; }
-.prose p, .prose li { max-width: 65ch; }
-.prose strong, .prose b { font-weight: 500; color: var(--ink); }
-.prose hr { border: 0; border-top: 2px dashed var(--line); margin-block: 56px; }
-.prose blockquote { margin-inline: 0; padding-left: 20px; border-left: 4px solid var(--c); color: var(--muted); }
-.prose code { font-size: 0.9em; background: var(--chip); padding: 1px 6px; }
-.prose pre {
-  background: var(--paper) !important; box-shadow: var(--outline);
-  padding: 16px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55;
+/* Long-form case studies, set like a broadsheet: serif heads, grotesk body, mono figure captions. --c is the project's ink. */
+.prose { max-width: 68ch; display: flow-root; font-size: 17px; line-height: 1.6; color: var(--ink); }
+.prose > * + * { margin-top: 22px; }
+.prose h1, .prose h2, .prose h3 { font-family: var(--font-display); font-weight: 400; color: var(--ink); text-wrap: balance; }
+.prose h1 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.02em; margin-top: 72px; }
+.prose h2 { font-size: clamp(30px, 3.2vw, 40px); line-height: 1.08; letter-spacing: -0.02em; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--ink); scroll-margin-top: calc(var(--bar-h) + 24px); }
+.prose h3 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin-top: 40px; }
+.prose strong, .prose b { font-weight: 600; }
+.prose a { color: var(--rust); }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin-block: 64px; }
+
+/* A drop cap opens the write-up. */
+.prose > p:first-child::first-letter { float: left; margin: 0.08em 0.12em 0 0; font-family: var(--font-display); font-size: 4.4em; line-height: 0.8; }
+
+.prose blockquote {
+  margin: 40px 0; padding: 4px 0 4px 28px; border-left: 2px solid var(--ink);
+  font-family: var(--font-display); font-size: clamp(24px, 2.4vw, 30px); line-height: 1.25; letter-spacing: -0.015em;
 }
+.prose blockquote p + p { margin-top: 12px; }
+
+.prose ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+.prose ul > li { position: relative; padding-left: 24px; }
+.prose ul > li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; background: var(--ink); }
+.prose ol:not([class]) { padding-left: 32px; display: grid; gap: 12px; }
+.prose ol:not([class]) > li::marker { font-family: var(--font-label); font-size: 13px; color: var(--graphite); }
+
+.prose code { font-family: var(--font-label); font-size: 0.86em; background: var(--stock); padding: 1px 6px; }
+.prose pre { background: var(--sheet) !important; border: 1px solid var(--ink); padding: 16px 20px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
 .prose pre code { background: none; padding: 0; font-size: inherit; }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
-.prose th, .prose td { border-bottom: 2px dashed var(--line); padding: 8px 12px; text-align: left; }
-.prose th { font-family: var(--label); font-size: 11px; font-weight: 400; text-transform: uppercase; color: var(--muted); }
+.prose th, .prose td { border-bottom: 1px solid var(--rule); padding: 10px 12px; text-align: left; vertical-align: top; }
+.prose th { background: var(--stock); font: 500 11px/1.3 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); }
 
-/* Square bullets in the project colour. */
-.prose ul { list-style: none; padding: 0; display: grid; gap: 12px; }
-.prose ul > li { position: relative; padding-left: 28px; }
-.prose ul > li::before { content: ''; position: absolute; left: 0; top: 0.66em; width: 8px; height: 8px; background: var(--c); }
-.prose ol:not([class]) { padding-left: 28px; display: grid; gap: 12px; }
-.prose ol:not([class]) > li::marker { font-family: var(--label); font-size: 12px; color: var(--rust); }
-
-/* Images: framed in white with a notched outline. Captions stay in Geist so they read as sentences. */
-.prose img, .prose video { max-width: 100%; }
-.project-hero-image img, .image-item--framed img, .project-video video {
-  background: var(--paper); padding: 8px; box-shadow: var(--outline);
-}
-.project-hero-image, .project-video { margin-block: 32px; }
-.project-hero-image p, .image-item p, .image-caption { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 12px; }
+/* Figures: ink frame, crop marks, never a shadow or a radius. Captions sit underneath like figure notes. */
+.project-hero-image, .project-video, .image-gallery, .image-row { margin-block: 40px; }
+.project-hero-image img, .image-item--framed img, .project-video video, .project-video iframe { border: 1px solid var(--ink); background: #fff; }
+.project-hero-image { position: relative; }
+.project-hero-image::before, .project-hero-image::after { content: ''; position: absolute; width: 12px; height: 12px; pointer-events: none; }
+.project-hero-image::before { left: -8px; top: -8px; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.project-hero-image::after { right: -8px; top: -8px; border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.project-hero-image p, .image-item p, .image-caption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--graphite); }
 .project-hero-image p em, .image-item p em { font-style: normal; }
-.image-gallery, .image-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-block: 32px; }
+.image-caption { margin-top: 12px !important; }
+.image-gallery, .image-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
 .image-gallery--grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .image-item { margin: 0; min-width: 0; }
-.project-video video, .project-video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.image-item--phone img { max-height: 420px; width: auto; margin-inline: auto; }
+.image-row:has(.image-item--phone) { grid-template-columns: 2fr 1fr; align-items: start; }
+.project-video video, .project-video iframe { width: 100%; aspect-ratio: 16 / 9; }
 
-.screens-carousel { position: relative; margin-block: 32px; }
-.screens-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; }
-.screens-item { flex: 0 0 auto; width: min(220px, 60vw); scroll-snap-align: start; box-shadow: var(--outline); }
+.screens-carousel { position: relative; margin-block: 40px; }
+.screens-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+.screens-item { flex: 0 0 auto; width: min(220px, 60vw); scroll-snap-align: start; border: 1px solid var(--ink); }
 .screens-nav { display: none; }
 
-.project-document { margin-block: 32px; display: grid; gap: 16px; }
-.pdf-embed { width: 100%; height: 640px; border: 0; box-shadow: var(--outline); background: var(--paper); }
-.download-link, .back-link {
-  justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 12px 18px;
-  background: var(--ink); color: var(--offwhite) !important; text-decoration: none; box-shadow: var(--outline);
-  font-family: var(--label); font-size: 13px; text-transform: uppercase;
-  transition: transform var(--snap), box-shadow var(--snap), background var(--snap);
+.project-document { margin-block: 40px; display: grid; gap: 16px; }
+.pdf-embed { width: 100%; height: 640px; border: 1px solid var(--ink); background: var(--sheet); }
+.download-link {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-key);
+  background: var(--ink); color: var(--paper) !important; text-decoration: none; font-weight: 500;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
-.download-link:hover, .download-link:focus-visible {
-  background: var(--orange); color: var(--ink) !important;
-  transform: translate(-2px, -2px); box-shadow: var(--outline), 4px 4px 0 var(--ink);
-}
-.back-link { display: none; } /* the page header already links home */
+.download-link:hover, .download-link:focus-visible { background: var(--signal); color: var(--ink) !important; }
+.back-link { display: none; } /* the masthead already links back */
 
-/* A looping, video-like walkthrough: stacked screenshots that swap in turn (8 frames, 3.5s each). */
-.reel { margin-block: 32px 0; background: var(--paper); box-shadow: var(--outline); overflow: hidden; }
-.reel-bar { display: flex; gap: 8px; padding: 10px 12px; border-bottom: 2px solid var(--ink); }
-.reel-bar i { width: 8px; height: 8px; background: var(--line); }
+/* A looping walkthrough: stacked screenshots that crossfade in turn (8 frames, 3.5s each). */
+.reel { margin-block: 40px 0; border: 1px solid var(--ink); background: var(--sheet); overflow: hidden; }
+.reel-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--ink); }
+.reel-bar i { width: 8px; height: 8px; background: var(--rule); }
 .reel-view { position: relative; aspect-ratio: 8 / 5; }
-.prose .reel figure { position: absolute; inset: 0; margin: 0; opacity: 0; animation: reel 28s steps(1) infinite; }
+.prose .reel figure { position: absolute; inset: 0; margin: 0; opacity: 0; animation: reel 28s infinite; }
 .prose .reel img { width: 100%; height: 100%; object-fit: cover; }
 .reel figcaption {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap;
-  font-family: var(--label); font-size: 11px; text-transform: uppercase; background: var(--ink); color: var(--offwhite); padding: 6px 12px;
+  position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  font: 500 11px/1.3 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper); padding: 6px 10px;
 }
 .reel figure:nth-child(2) { animation-delay: 3.5s; }
 .reel figure:nth-child(3) { animation-delay: 7s; }
@@ -76,71 +82,56 @@
 .reel figure:nth-child(6) { animation-delay: 17.5s; }
 .reel figure:nth-child(7) { animation-delay: 21s; }
 .reel figure:nth-child(8) { animation-delay: 24.5s; }
-@keyframes reel { 0% { opacity: 0; } 0.1%, 12.5% { opacity: 1; } 12.6%, 100% { opacity: 0; } }
+@keyframes reel { 0% { opacity: 0; } 2%, 12.5% { opacity: 1; } 14.5%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .prose .reel figure { animation: none; }
   .prose .reel figure:first-child { opacity: 1; }
 }
-@media (max-width: 560px) { .reel figcaption { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; } }
 
-/* Sales stages as a timeline: numbered squares on a dashed track, coloured by who moves the deal. */
+/* Build phases as a revision strip. */
+.prose .phases { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); counter-reset: phase; }
+.prose .phases li { display: grid; gap: 6px; align-content: start; padding: 16px 16px 18px; border-left: 1px solid var(--rule); counter-increment: phase; }
+.prose .phases li:first-child { border-left: 0; padding-left: 0; }
+.prose .phases li::before { content: 'Phase ' counter(phase); font: 500 11px/1.3 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rust); }
+.prose .phases b { font-size: 16px; line-height: 1.25; }
+.prose .phases span { font-size: 14px; line-height: 1.45; color: var(--graphite); }
+
+/* Sales stages as a timeline: numbered squares on a ruled track, filled by who moves the deal. */
 .prose .flow {
-  --customer: var(--c); --staff: var(--orange); --auto: var(--leaf);
-  position: relative; list-style: none; padding: 0; margin-top: 32px;
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; counter-reset: stage;
+  --customer: var(--c); --staff: var(--signal); --auto: #7e9c57;
+  position: relative; list-style: none; padding: 0; margin-top: 40px;
+  display: grid; grid-template-columns: repeat(6, 1fr); counter-reset: stage;
 }
-.prose .flow::before {
-  content: ''; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 17px;
-  border-top: 2px dashed var(--ink);
-}
+.prose .flow::before { content: ''; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 17px; border-top: 1px solid var(--ink); }
 .prose .flow li { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 0 4px; text-align: center; counter-increment: stage; }
 .prose .flow li::before {
-  content: counter(stage); position: static; display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 6px;
-  font: 14px var(--label); color: var(--ink); background: var(--dot); box-shadow: var(--outline);
+  content: counter(stage); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 6px;
+  font: 500 13px var(--font-label); color: var(--ink); background: var(--dot); border: 1px solid var(--ink);
 }
-.prose .flow li[data-by='customer'] { --dot: color-mix(in srgb, var(--customer) 55%, var(--paper)); }
-.prose .flow li[data-by='staff'] { --dot: color-mix(in srgb, var(--staff) 55%, var(--paper)); }
-.prose .flow li[data-by='auto'] { --dot: color-mix(in srgb, var(--auto) 70%, var(--paper)); }
-.prose .flow li:last-child::before { content: '✓'; font-family: var(--body); font-size: 16px; }
+.prose .flow li[data-by='customer'] { --dot: color-mix(in srgb, var(--customer) 45%, var(--sheet)); }
+.prose .flow li[data-by='staff'] { --dot: color-mix(in srgb, var(--staff) 45%, var(--sheet)); }
+.prose .flow li[data-by='auto'] { --dot: color-mix(in srgb, var(--auto) 55%, var(--sheet)); }
+.prose .flow li:last-child::before { content: '✓'; font-family: var(--font-body); font-size: 16px; }
 .prose .flow b { font-size: 15px; line-height: 1.2; }
-.prose .flow span { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.prose .flow span { font-size: 13px; line-height: 1.3; color: var(--graphite); }
+.prose .flow-lock { margin: 10px 12px 0 calc(50% + 12px); height: 8px; position: relative; border: 1px solid var(--ink); border-top: 0; }
+.prose .flow-lock span { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); white-space: nowrap; font: 500 11px/1.3 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); }
+.prose .flow-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 44px; font-size: 13px; color: var(--graphite); }
+.prose .flow-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--ink); }
+.prose .flow-key .customer { background: color-mix(in srgb, var(--c) 45%, var(--sheet)); }
+.prose .flow-key .staff { background: color-mix(in srgb, var(--signal) 45%, var(--sheet)); }
+.prose .flow-key .auto { background: color-mix(in srgb, #7e9c57 55%, var(--sheet)); }
 
-/* A bracket under stages 4 to 6: the quote is locked for the customer from Quoted on. */
-.prose .flow-lock {
-  margin: 10px 12px 0 calc(50% + 12px); height: 8px; position: relative;
-  border: 2px solid var(--wood); border-top: 0;
-}
-.prose .flow-lock span {
-  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); white-space: nowrap;
-  font-family: var(--label); font-size: 11px; text-transform: uppercase; color: var(--wood-dark);
-}
-.prose .flow-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 40px; font-size: 13px; color: var(--muted); }
-.prose .flow-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; box-shadow: var(--outline); }
-.prose .flow-key .customer { background: color-mix(in srgb, var(--c) 55%, var(--paper)); }
-.prose .flow-key .staff { background: color-mix(in srgb, var(--orange) 55%, var(--paper)); }
-.prose .flow-key .auto { background: color-mix(in srgb, var(--leaf) 70%, var(--paper)); }
-
-/* Phones: the track turns vertical. */
 @media (max-width: 640px) {
   .prose .flow { grid-template-columns: 1fr; gap: 14px; }
-  .prose .flow::before { left: 17px; right: auto; top: 18px; bottom: 18px; border-top: 0; border-left: 2px dashed var(--ink); }
+  .prose .flow::before { left: 17px; right: auto; top: 18px; bottom: 18px; border-top: 0; border-left: 1px solid var(--ink); }
   .prose .flow li { grid-template-columns: 36px 1fr; justify-items: start; text-align: left; column-gap: 14px; row-gap: 0; padding: 0; }
   .prose .flow li::before { grid-row: span 2; margin: 0; }
   .prose .flow-lock { display: none; }
   .prose .flow-key { margin-top: 20px; }
+  .prose .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose .phases li:nth-child(3) { border-left: 0; padding-left: 0; }
+  .prose .phases li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .image-row:has(.image-item--phone) { grid-template-columns: 1fr; }
+  .prose > p:first-child::first-letter { font-size: 3.6em; }
 }
-
-.image-item--phone img { max-height: 420px; width: auto; margin-inline: auto; display: block; }
-.image-row:has(.image-item--phone) { grid-template-columns: 2fr 1fr; align-items: start; }
-@media (max-width: 640px) { .image-row:has(.image-item--phone) { grid-template-columns: 1fr; } }
-
-/* Build phases as a numbered row of cards. */
-.prose .phases { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: phase; }
-.prose .phases li {
-  display: grid; gap: 6px; align-content: start; padding: 16px; counter-increment: phase;
-  background: var(--paper); box-shadow: var(--outline);
-}
-.prose .phases li::before { content: 'Phase ' counter(phase); font-family: var(--label); font-size: 11px; text-transform: uppercase; color: var(--rust); }
-.prose .phases b { font-size: 16px; line-height: 1.25; }
-.prose .phases span { font-size: 14px; line-height: 1.4; color: var(--muted); }
-@media (max-width: 640px) { .prose .phases { grid-template-columns: repeat(2, 1fr); } }
