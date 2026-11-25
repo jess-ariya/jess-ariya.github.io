@@ -1,77 +1,110 @@
-/* Pixel edition palette and type: the only colours and fonts the site uses. Light-only by design. */
+/* Drawing Sheet: a broadsheet newspaper crossed with an engineer's drawing set. Light-only by design. */
 :root {
   color-scheme: light;
-  --offwhite: #f6f5f1; /* page ground */
-  --paper: #ffffff; /* cards, bubbles */
-  --line: #dedbd3; /* dotted rules */
-  --ink: #2b2a26; /* text, outlines */
-  --ink-soft: #4a4842; /* long-form body text */
-  --muted: #67645c; /* secondary text */
-  --rust: #a34a12; /* labels, links: orange that passes 4.5:1 */
-  --sea: #9db3b5;
-  --sea-mid: #8ea7aa;
-  --sea-deep: #7e989b;
-  --glint: #d4dfe0;
-  --orange: #e8873a;
-  --leaf: #a9c178;
-  --wood: #8c6446;
-  --wood-dark: #6b4a33;
-  --skin: #e9c9a9;
-  --cloud: #e6e4de;
-  --chip: #eeece6;
+  --paper: #f1ece2; /* page */
+  --sheet: #faf7f1; /* raised: sheets, plates */
+  --stock: #e6dfd1; /* recessed: table heads, mounts */
+  --ink: #1b1a17; /* text, rules, primary key */
+  --graphite: #57524a; /* secondary text: 6.6:1 on paper */
+  --rule: #cfc6b6; /* decorative hairlines only */
+  --rule-strong: #857d70; /* outlines of controls: 3.45:1 on paper */
+  --signal: #e2561c; /* fills only, never text on light; one per screen */
+  --rust: #a3390c; /* links and accent text: 5.7:1 on paper */
+  --blueprint: #1e3a5c;
+  --plate: #1b1a17; /* the one dark band */
+  --plate-muted: #b5ae9f; /* 7.9:1 on plate */
 
-  --display: 'Pixelify Sans', ui-monospace, monospace;
-  --label: 'Silkscreen', ui-monospace, monospace;
-  --body: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-label: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* A 2px ink outline with the corner pixel knocked out, and the hard shadow a box gets when it lifts. */
-  --outline: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
-  --outline-lifted: var(--outline), 6px 6px 0 var(--ink);
-  --snap: 0.16s steps(2);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); /* settle */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1); /* travel and stop */
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+  --t-press: 90ms;
+  --t-fast: 140ms;
+  --t-base: 240ms;
+  --t-slow: 480ms;
+  --t-page: 520ms;
 
-  --gutter: clamp(16px, 5vw, 64px);
-  --nav-w: calc(var(--gutter) + 248px);
-  --bar-h: 76px; /* the phone nav bar */
+  --radius-key: 2px;
+  --gutter: 24px;
+  --margin: clamp(20px, 5vw, 72px);
+  --max: 1280px;
+  --bar-h: 56px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 16px); }
 body {
   margin: 0;
-  background: var(--offwhite);
+  background: var(--paper);
   color: var(--ink);
-  font: 16px/1.65 var(--body);
+  font: 400 17px/1.6 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-img { max-width: 100%; height: auto; display: block; }
-a { color: var(--rust); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-a:hover { color: var(--ink); }
+img, video { max-width: 100%; height: auto; display: block; }
+p { margin: 0; text-wrap: pretty; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 400; text-wrap: balance; }
+em { font-style: italic; }
+
+a { color: var(--rust); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-thickness var(--t-fast) var(--ease-out), text-underline-offset var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); }
+a:hover { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; margin: 0; text-wrap: balance; }
-p { margin: 0; }
 
-/* Small caps labels. Silkscreen never goes under 11px or into paragraphs. */
-.label { font-family: var(--label); font-size: 12px; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; }
-.eyebrow { color: var(--rust); }
+/* The grain: static paper noise, never animated. */
+.grain { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; pointer-events: none; opacity: 0.05; mix-blend-mode: multiply; }
 
-/* Boxes: notched outline at rest; lift 4px with a hard shadow on hover. */
-.px-box { background: var(--paper); box-shadow: var(--outline); }
-.px-lift { transition: transform var(--snap), box-shadow var(--snap); }
-.px-lift:hover, .px-lift:focus-visible { transform: translate(-4px, -4px); box-shadow: var(--outline-lifted); }
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--margin); }
+.grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
 
-.sprite { display: block; flex: none; }
+/* Mono labels: metadata, figure numbers, section marks. Never under 11px, never a sentence. */
+.label { font-family: var(--font-label); font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); }
+.label-s { font-family: var(--font-label); font-size: 11px; font-weight: 400; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); }
 
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
+.display-xl { font-family: var(--font-display); font-size: clamp(54px, 7.4vw, 112px); line-height: 0.95; letter-spacing: -0.03em; }
+.h2 { font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.02em; }
+.lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--graphite); }
+
+/* Keys: primary is ink, secondary is sheet with a strong outline. Hover turns signal with ink text (4.63:1). */
+.key {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: var(--radius-key); background: var(--ink); color: var(--paper);
+  font: 500 16px/1 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-press) var(--ease-press);
 }
+.key:hover, .key:focus-visible { background: var(--signal); color: var(--ink); text-decoration: none; }
+.key:active { transform: translateY(1px); }
+.key.secondary { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.key.secondary:hover, .key.secondary:focus-visible { background: var(--signal); box-shadow: inset 0 0 0 1px var(--ink); }
 
-/* Docking: same-origin page changes cross-fade, and a card's image grows into the case-study cover. */
+/* Images and plates: ink frame with crop marks at two corners; no shadow, no radius. */
+.cropped { position: relative; }
+.cropped::before, .cropped::after { content: ''; position: absolute; width: 12px; height: 12px; pointer-events: none; }
+.cropped::before { left: -8px; top: -8px; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.cropped::after { right: -8px; bottom: -8px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.framed { border: 1px solid var(--ink); background: var(--sheet); }
+.sheet-frame { background: var(--sheet); border: 1px solid var(--ink); outline: 1px solid var(--rule); outline-offset: -9px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -100px; z-index: 200; padding: 12px 16px; background: var(--ink); color: var(--paper); }
+.skip:focus { top: 12px; }
+
+/* Entrances play once, as the element arrives (see Base.astro). Without JS everything is simply there. */
+.js [data-reveal] { opacity: 0; transform: translateY(12px); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+.js [data-rule] { transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-slow) var(--ease-out); }
+.js [data-rule].is-in { transform: none; }
+@media (max-width: 760px) { .js [data-reveal] { transform: translateY(8px); } }
+
+/* Opening a project carries its name into the case-study heading. */
 @view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: 0.36s; animation-timing-function: steps(6); }
+::view-transition-group(*) { animation-duration: var(--t-page); animation-timing-function: var(--ease-move); }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js [data-reveal], .js [data-rule] { opacity: 1; transform: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
 }

@@ -1,0 +1,44 @@
+---
+// One project's ink blob. It rests at (cx, cy); scripts/ink.ts makes it breathe, and when its host
+// (the nearest [data-ink-host]) is hovered, focused or, on touch screens, in the middle of the screen,
+// it swells to rOn and, with `follow`, leans towards the pointer.
+import { blobPath } from '../lib/blob';
+
+interface Props {
+  colour: string;
+  w: number;
+  h: number;
+  cx?: number;
+  cy?: number;
+  r: number;
+  rOn?: number;
+  seed?: number;
+  follow?: boolean;
+  margin?: number;
+  sx?: number;
+  sy?: number;
+  class?: string;
+}
+const { colour, w, h, cx = w / 2, cy = h / 2, r, rOn = r * 1.6, seed = 1, follow = false, margin = r, sx = 1, sy = 1, class: className } = Astro.props;
+---
+<svg
+  class:list={['ink', className]}
+  viewBox={`0 0 ${w} ${h}`}
+  aria-hidden="true"
+  data-ink
+  data-cx={cx}
+  data-cy={cy}
+  data-r={r}
+  data-r-on={rOn}
+  data-seed={seed}
+  data-follow={follow ? '' : undefined}
+  data-margin={margin}
+  data-sx={sx}
+  data-sy={sy}
+>
+  <path d={blobPath(cx, cy, r, 0, seed, 0.07, sx, sy)} fill={colour} filter="url(#riso)" />
+</svg>
+
+<style>
+  .ink { display: block; overflow: visible; pointer-events: none; }
+</style>

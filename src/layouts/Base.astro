@@ -7,7 +7,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Jesslyn Devina — engineer and generalist in Vancouver, building small, joyful things.',
+  description = 'Jesslyn Devina — engineer and web developer in Vancouver, building software that clicks into place.',
 } = Astro.props;
 const fullTitle = title ? `${title} · Jesslyn Devina` : 'Jesslyn Devina';
 ---
@@ -25,16 +25,49 @@ const fullTitle = title ? `${title} · Jesslyn Devina` : 'Jesslyn Devina';
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F6F5F1" />
+    <meta name="theme-color" content="#F1ECE2" />
     <link rel="icon" href="/assets/img/favicon/favicon.ico" sizes="any" />
     <link rel="icon" href="/assets/img/favicon/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="manifest" href="/assets/img/favicon/site.webmanifest" />
     <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&family=Silkscreen&family=Geist:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- Risograph speckle: knocks tiny flecks out of flat ink. -->
+        <filter id="riso" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.4" result="m" />
+          <feComposite in="SourceGraphic" in2="m" operator="in" />
+        </filter>
+        <filter id="grain-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="9" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+      </defs>
+    </svg>
+    <svg class="grain" aria-hidden="true" focusable="false"><rect width="100%" height="100%" filter="url(#grain-noise)" /></svg>
     <slot />
+    <script>
+      import '../scripts/ink';
+
+      // Rules draw in and blocks rise once, as they arrive.
+      const items = document.querySelectorAll('[data-reveal], [data-rule]');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }), { rootMargin: '0px 0px -8% 0px' });
+        items.forEach((el) => io.observe(el));
+      }
+    </script>
   </body>
 </html>
