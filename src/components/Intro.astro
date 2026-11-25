@@ -1,0 +1,65 @@
+---
+// The opening sheet: the headline, and a plate with one ink drop per project that parts around the pointer.
+import { blobPath } from '../lib/blob';
+import { projects } from '../data/projects';
+
+// Where each drop rests on the 520×560 plate, and its size.
+const spots = [[140, 150, 74], [370, 130, 62], [262, 290, 86], [120, 420, 58], [400, 360, 68], [300, 470, 50]];
+const drops = projects.map((p, i) => {
+  const [cx, cy, r] = spots[i % spots.length];
+  return { ...p, cx, cy, r, seed: i + 3, num: String(i + 1).padStart(2, '0') };
+});
+---
+<section class="intro wrap" id="top" aria-labelledby="hello-title">
+  <div class="grid12">
+    <div class="copy">
+      <span class="label" data-reveal>§ 00 — Hello</span>
+      <h1 id="hello-title" class="display-xl" data-reveal style="--i:1">I build software that <em class="hl">clicks</em> into place.</h1>
+      <p class="lede" data-reveal style="--i:2">
+        Hi, I'm Jesslyn. I studied Engineering Physics at UBC and now work as a web developer in Vancouver,
+        building apps and automations for clients. I'm happy to pick up whatever stack a project needs.
+      </p>
+      <div class="actions" data-reveal style="--i:3">
+        <a class="key" href="#work">See the work <span aria-hidden="true">↓</span></a>
+        <a href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Download résumé (PDF)</a>
+      </div>
+    </div>
+    <figure class="plate-fig" data-reveal style="--i:2">
+      <div class="plate sheet-frame cropped" data-ink-host>
+        <svg viewBox="0 0 520 560" aria-hidden="true" data-ink-plate>
+          {drops.map((d) => (
+            <g>
+              <path d={blobPath(d.cx, d.cy, d.r, 0, d.seed, 0.08)} fill={d.colour} filter="url(#riso)" data-cx={d.cx} data-cy={d.cy} data-r={d.r} data-seed={d.seed} />
+              <text x={d.cx} y={d.cy + d.r + 24} text-anchor="middle">{d.num} {d.name.toUpperCase()}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption class="label-s"><span>Plate 00 · Six projects, six inks</span><span class="hint">Move through it</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .intro { padding-block: clamp(48px, 8vw, 96px) clamp(72px, 9vw, 120px); }
+  .grid12 { align-items: center; row-gap: 48px; }
+  .copy { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  h1 { max-width: 12ch; }
+  /* The one signal mark on the first screen: a printed underline under "clicks". */
+  .hl { position: relative; display: inline-block; isolation: isolate; }
+  .hl::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.06em; height: 0.09em; background: var(--signal); z-index: -1; }
+  .lede { max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .actions > a:not(.key) { display: inline-flex; align-items: center; min-height: 48px; font-weight: 500; }
+  .plate-fig { grid-column: 8 / span 5; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .plate { aspect-ratio: 520 / 560; cursor: crosshair; touch-action: pan-y; }
+  .plate svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .plate path { mix-blend-mode: multiply; }
+  .plate text { font-family: var(--font-label); font-size: 13px; letter-spacing: 0.06em; fill: var(--ink); }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; }
+  @media (hover: none) { .hint::after { content: ' with a finger'; } }
+  @media (max-width: 900px) {
+    .copy, .plate-fig { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) { .plate text, .hint { display: none; } } /* labels would render under 11px */
+</style>

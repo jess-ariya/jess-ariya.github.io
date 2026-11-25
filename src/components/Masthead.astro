@@ -1,0 +1,97 @@
+---
+// The sticky masthead. On the home page it tracks which § section you're in (the nav marker slides to it,
+// and on phones the section's name crossfades in on the right). Everywhere, a 2px signal line under it
+// fills with reading progress.
+interface Props {
+  variant?: 'home' | 'case';
+}
+const { variant = 'home' } = Astro.props;
+const links = [
+  { href: '#work', id: 'work', label: 'Work' },
+  { href: '#about', id: 'about', label: 'About' },
+  { href: '#play', id: 'play', label: 'Workshop' },
+];
+---
+<header class="bar" data-bar>
+  <div class="wrap inner">
+    {variant === 'home' ? (
+      <a class="name" href="#top">Jesslyn Devina</a>
+    ) : (
+      <a class="back" href="/#work"><span aria-hidden="true">←</span> Back to the register</a>
+    )}
+    {variant === 'home' ? (
+      <nav aria-label="Main">
+        <ul>
+          {links.map((l) => <li><a href={l.href} data-nav={l.id}>{l.label}</a></li>)}
+          <li><a class="resume" href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <span class="marker" aria-hidden="true" data-marker></span>
+      </nav>
+    ) : (
+      <a class="name" href="/">Jesslyn Devina</a>
+    )}
+    {variant === 'home' && <span class="where label-s" aria-hidden="true" data-where></span>}
+  </div>
+  <div class="progress" aria-hidden="true" data-progress></div>
+</header>
+
+<style>
+  .bar { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--ink); }
+  .inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: var(--bar-h); }
+  .name { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 500; }
+  nav { position: relative; }
+  ul { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  nav .resume { color: var(--rust); }
+  /* A small signal square that travels to the section you're in. */
+  .marker {
+    position: absolute; left: 0; bottom: 4px; width: 8px; height: 8px; background: var(--signal); opacity: 0;
+    transition: transform var(--t-base) var(--ease-move), opacity var(--t-fast) var(--ease-out);
+  }
+  .where { display: none; transition: opacity var(--t-base) var(--ease-out); }
+  .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--signal); transform: scaleX(0); transform-origin: 0 50%; }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .where { display: block; }
+    .name { font-size: 20px; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const progress = bar.querySelector<HTMLElement>('[data-progress]')!;
+  const marker = bar.querySelector<HTMLElement>('[data-marker]');
+  const where = bar.querySelector<HTMLElement>('[data-where]');
+  const navLinks = [...bar.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+  let current: HTMLElement | null | undefined;
+  let swap = 0;
+
+  function update() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    // The section whose top has passed 40% of the way down the screen.
+    let here: HTMLElement | null = null;
+    for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.4) here = s;
+    if (here === current) return;
+    current = here;
+    const id = here?.id;
+    navLinks.forEach((a) => (a.dataset.nav === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    const link = navLinks.find((a) => a.dataset.nav === id);
+    if (marker) {
+      marker.style.opacity = link ? '1' : '0';
+      if (link) marker.style.transform = `translateX(${link.offsetLeft + link.offsetWidth / 2 - 4}px)`;
+    }
+    if (where) {
+      where.style.opacity = '0';
+      clearTimeout(swap);
+      swap = window.setTimeout(() => { where.textContent = here?.dataset.label ?? ''; where.style.opacity = '1'; }, 120);
+    }
+  }
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } }, { passive: true });
+  addEventListener('resize', () => { current = undefined; update(); });
+  update();
+</script>

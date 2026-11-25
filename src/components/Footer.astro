@@ -1,33 +1,39 @@
 ---
-// A strip of sea along the bottom of every page.
+// The colophon: the page's one dark plate.
+interface Props {
+  invite?: boolean;
+}
+const { invite = true } = Astro.props;
 ---
-<footer class="foot">
-  <div class="strip" aria-hidden="true">
-    <span style="left:14%;top:16px;width:16px"></span>
-    <span style="left:48%;top:32px;width:8px"></span>
-    <span style="left:77%;top:12px;width:12px"></span>
-  </div>
-  <div class="band">
-    <p class="links">
-      <a href="https://www.linkedin.com/in/jesslyn-devina-bb1710211/">LinkedIn</a>
-      <a href="mailto:jesslynariyadev@gmail.com">Email</a>
-    </p>
+<footer class="colophon">
+  <div class="wrap grid12">
+    <span class="mark label-s">§ — Colophon</span>
+    <div class="body">
+      {invite && (
+        <p class="invite">Have a problem that needs to click into place? <a href="mailto:jesslynariyadev@gmail.com">Write to me.</a></p>
+      )}
+      <p class="links">
+        <a href="mailto:jesslynariyadev@gmail.com">Email</a>
+        <a href="https://www.linkedin.com/in/jesslyn-devina-bb1710211/">LinkedIn</a>
+        <a href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Résumé</a>
+      </p>
+    </div>
+    <p class="set label-s">Set in Newsreader, Schibsted Grotesk and IBM Plex Mono. Built with Astro in Vancouver.</p>
   </div>
 </footer>
 
 <style>
-  .strip { position: relative; height: 56px; background: var(--sea); overflow: hidden; }
-  .strip span { position: absolute; height: 4px; background: var(--paper); }
-  .band {
-    display: flex; justify-content: flex-end; align-items: center;
-    padding: 20px var(--gutter) 44px; background: var(--sea-deep); color: #1f2422; font-size: 14px;
-  }
-  .links { display: flex; gap: 20px; }
-  .links a { display: inline-flex; align-items: center; min-height: 44px; color: #1f2422; }
-  .links a:hover { text-decoration-thickness: 4px; }
-  .links a:focus-visible { outline-color: #1f2422; }
-  /* Clear the phone nav bar on pages that have one. */
-  @media (max-width: 760px) {
-    :global(body:has([data-river])) .band { padding-bottom: calc(var(--bar-h) + 24px + env(safe-area-inset-bottom, 0px)); }
-  }
+  .colophon { background: var(--plate); color: var(--paper); padding-block: 72px 48px; }
+  .grid12 { row-gap: 24px; }
+  .mark { grid-column: span 2; color: var(--plate-muted); padding-top: 10px; }
+  .body { grid-column: span 6; display: flex; flex-direction: column; gap: 20px; }
+  .invite { font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.15; letter-spacing: -0.015em; }
+  .invite a { color: var(--signal); }
+  .invite a:hover { color: var(--paper); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); font-weight: 500; }
+  .links a:hover { color: var(--paper); }
+  .colophon :focus-visible { outline-color: var(--paper); }
+  .set { grid-column: span 4; align-self: end; color: var(--plate-muted); line-height: 1.7; }
+  @media (max-width: 900px) { .mark, .body, .set { grid-column: 1 / -1; } }
 </style>

@@ -1,0 +1,33 @@
+---
+// A § section opener: a full-width ink rule that draws in, the section mark in the left margin,
+// and the heading beside it.
+interface Props {
+  num: string;
+  label: string;
+  sub?: string;
+}
+const { num, label, sub } = Astro.props;
+---
+<div class="shead">
+  <div class="rule" data-rule></div>
+  <div class="grid12 row">
+    <span class="label mark" data-reveal>§ {num} — {label}</span>
+    <div class="titles" data-reveal style="--i:1">
+      <h2 class="h2"><slot /></h2>
+      {sub && <p class="sub">{sub}</p>}
+    </div>
+  </div>
+</div>
+
+<style>
+  .rule { height: 1px; background: var(--ink); }
+  .row { padding: 24px 0 40px; align-items: start; }
+  .mark { grid-column: span 2; padding-top: 14px; }
+  .titles { grid-column: span 10; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+  .sub { font-size: 16px; color: var(--graphite); }
+  @media (max-width: 900px) {
+    .row { padding: 16px 0 24px; row-gap: 10px; }
+    .mark, .titles { grid-column: 1 / -1; padding-top: 0; }
+    .titles { flex-direction: column; align-items: flex-start; }
+  }
+</style>

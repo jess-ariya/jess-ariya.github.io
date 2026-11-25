@@ -1,0 +1,81 @@
+---
+// The work register: one full-width row per project instead of a card grid. Hovering a row (or, on a
+// phone, scrolling it to the middle of the screen) slides the name over, lights the index, swells the
+// project's ink and pulls a preview sheet out of the drawer.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Ink from './Ink.astro';
+import { projects } from '../data/projects';
+
+const pages = await getCollection('pages');
+const when = (href: string) => pages.find((p) => p.data.permalink === href)?.data.when;
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/work/*', { eager: true });
+const image = (name: string) => images[`../assets/work/${name}`].default;
+const slug = (href: string) => href.split('/').filter(Boolean).pop();
+---
+<ol class="register">
+  {projects.map((p, i) => (
+    <li data-reveal style={`--i:${i % 3}`}>
+      <a class="row" href={p.href} data-ink-host data-ink-focus>
+        <span class="idx label"><span class="tick" aria-hidden="true"></span>{String(i + 1).padStart(2, '0')}</span>
+        <span class="main">
+          <span class="name" style={`view-transition-name: title-${slug(p.href)}`}>{p.name}</span>
+          <span class="blurb">{p.blurb}</span>
+        </span>
+        <span class="meta label-s"><span>{p.tags}</span>{when(p.href) && <span>{when(p.href)}</span>}</span>
+        <span class="zone" aria-hidden="true">
+          <Ink colour={p.colour} w={300} h={168} r={40} rOn={76} seed={i + 1} follow margin={58} class="zone-ink" />
+          <span class="peek"><Image src={image(p.image)} alt="" width={420} format="webp" /></span>
+        </span>
+        <Ink colour={p.colour} w={96} h={96} r={22} rOn={40} seed={i + 1} class="dot-ink" />
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .register { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  li { border-bottom: 1px solid var(--rule); }
+  .row {
+    position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr) 200px 300px; gap: var(--gutter);
+    align-items: center; min-height: 168px; padding-left: 4px; color: var(--ink); text-decoration: none;
+  }
+  .row:focus-visible { outline-offset: -2px; }
+  .idx { display: flex; align-items: center; gap: 10px; font-size: 13px; transition: color var(--t-fast) var(--ease-out); }
+  .tick { width: 8px; height: 8px; background: var(--rule); transition: background var(--t-fast) var(--ease-out); }
+  .main { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 24px 0; }
+  .name { font-family: var(--font-display); font-size: clamp(32px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; transition: transform var(--t-base) var(--ease-out); }
+  .blurb { max-width: 48ch; font-size: 16px; line-height: 1.5; color: var(--graphite); }
+  .meta { display: flex; flex-direction: column; gap: 6px; }
+  .zone { position: relative; width: 300px; height: 168px; }
+  .zone :global(.zone-ink) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The preview sheet slides up out of the drawer. */
+  .peek {
+    position: absolute; left: 50px; top: 22px; width: 200px; height: 124px; border: 1px solid var(--ink); background: var(--sheet);
+    clip-path: inset(100% 0 0 0); transition: clip-path var(--t-base) var(--ease-out);
+  }
+  .peek :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .row :global(.dot-ink) { display: none; width: 96px; height: 96px; }
+
+  .row:hover .name, .row:focus-visible .name, .row:global(.is-focus) .name { transform: translateX(8px); }
+  .row:hover .idx, .row:focus-visible .idx, .row:global(.is-focus) .idx { color: var(--ink); }
+  .row:hover .tick, .row:focus-visible .tick, .row:global(.is-focus) .tick { background: var(--signal); }
+  .row:hover .peek, .row:focus-visible .peek { clip-path: inset(0); }
+
+  @media (max-width: 1100px) {
+    .row { grid-template-columns: 64px minmax(0, 1fr) 300px; }
+    .meta { grid-column: 2; grid-row: 2; padding-bottom: 24px; flex-direction: row; gap: 16px; }
+    .main { padding-bottom: 8px; }
+    .zone { grid-column: 3; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; min-height: 132px; padding: 18px 0; align-items: center; }
+    .idx { grid-column: 1; grid-row: 1; font-size: 11px; }
+    .main { grid-column: 1; grid-row: 2; padding: 0; }
+    .name { font-size: 32px; }
+    .blurb { font-size: 15px; }
+    .meta { grid-column: 1; grid-row: 3; padding: 0; flex-wrap: wrap; gap: 4px 12px; }
+    .zone { display: none; }
+    .row :global(.dot-ink) { display: block; grid-column: 2; grid-row: 1 / span 3; }
+  }
+</style>

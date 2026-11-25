@@ -1,58 +1,71 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import RiverNav from '../components/RiverNav.astro';
-import Archipelago from '../components/Archipelago.astro';
+import Masthead from '../components/Masthead.astro';
+import Intro from '../components/Intro.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Register from '../components/Register.astro';
 import PlayGrid from '../components/PlayGrid.astro';
 import Footer from '../components/Footer.astro';
+
+const timeline = [
+  { rev: 'E', when: 'Jul 2026 – now', role: 'Web Developer', where: '0Footprint · Vancouver' },
+  { rev: 'D', when: 'May – Aug 2024', role: 'Data Analyst Intern', where: 'ICBC · Road Safety team. Data pipelines and a traffic simulation for a 10-year road safety study' },
+  { rev: 'C', when: 'Sep – Dec 2023', role: 'Exchange semester, Business Administration', where: 'The University of Hong Kong' },
+  { rev: 'B', when: 'Jan – Apr 2022', role: 'Research Software Developer Intern', where: 'National Research Council Canada · Telescope team. Detector analysis for the CCAT-prime telescope, published on arXiv' },
+  { rev: 'A', when: '2020 – 2025', role: 'BASc, Engineering Physics', where: 'University of British Columbia' },
+];
 ---
 <Base>
-  <Hero />
-  <RiverNav />
-  <main>
-    <section class="stop" id="hello">
-      <header>
-        <span class="label eyebrow">home port</span>
-        <h2 class="big">Hello, I build things.</h2>
-      </header>
-      <div class="lede">
-        <p>
-          Hi, I'm Jesslyn. I studied Engineering Physics at UBC and now work as a web developer in Vancouver,
-          building apps and automations for clients. I love solving problems and seeing things click into place.
-        </p>
-        <p>I'm a fast learner and I'm happy to pick up whatever new tech stack a project needs.</p>
+  <Masthead />
+  <div class="strip wrap label-s">
+    <span>Vancouver, BC</span>
+    <span>Engineering Physics, UBC</span>
+    <span>Web developer at 0Footprint</span>
+    <span class="sheet-no">Sheet 00 · Index</span>
+  </div>
+  <nav class="jump wrap" aria-label="Sections">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#play">Workshop</a>
+    <a href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
+  </nav>
+
+  <main id="main">
+    <Intro />
+
+    <section class="wrap stop" id="work" data-section data-label="§ 01 — Work">
+      <SectionHead num="01" label="Work" sub="Pick one to open its sheet.">The register: six projects</SectionHead>
+      <Register />
+    </section>
+
+    <section class="wrap stop" id="about" data-section data-label="§ 02 — About">
+      <SectionHead num="02" label="About">A generalist with <em>many</em> interests.</SectionHead>
+      <div class="grid12 about">
+        <div class="note" data-reveal>
+          <p>I love solving problems and seeing things click into place, from telescope detector data to a sales pipeline that moves itself.</p>
+          <p>I'm a fast learner and I'm happy to pick up whatever new tech stack a project needs.</p>
+          <a class="key secondary" href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Read my résumé (PDF) <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="revisions" data-reveal style="--i:1">
+          <table>
+            <caption class="label-s">Revision table</caption>
+            <thead>
+              <tr><th scope="col">Rev</th><th scope="col">Date</th><th scope="col">Entry</th></tr>
+            </thead>
+            <tbody>
+              {timeline.map((t) => (
+                <tr>
+                  <td class="rev">{t.rev}</td>
+                  <td class="date">{t.when}</td>
+                  <td><b>{t.role}</b><span>{t.where}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section class="stop" id="about">
-      <header>
-        <h2>About</h2>
-      </header>
-      <ol class="timeline">
-        <li><span class="yr label">Jul 2026 – now</span><span><b>Web Developer</b><small>0Footprint · Vancouver</small></span></li>
-        <li><span class="yr label">May – Aug 2024</span><span><b>Data Analyst Intern</b><small>ICBC · Road Safety team. Data pipelines and a traffic simulation for a 10-year road safety study</small></span></li>
-        <li><span class="yr label">Sep – Dec 2023</span><span><b>Exchange semester, Business Administration</b><small>The University of Hong Kong</small></span></li>
-        <li><span class="yr label">Jan – Apr 2022</span><span><b>Research Software Developer Intern</b><small>National Research Council Canada · Telescope team. Detector analysis for the CCAT-prime telescope, published on arXiv</small></span></li>
-        <li><span class="yr label">2020 – 2025</span><span><b>BASc, Engineering Physics</b><small>University of British Columbia</small></span></li>
-      </ol>
-      <a class="btn label" href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Read my resume (PDF) <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="stop" id="work">
-      <header>
-        <span class="label eyebrow">the archipelago</span>
-        <h2>Work</h2>
-        <p class="lede">Six islands, six case studies. Pick one to dock.</p>
-      </header>
-      <Archipelago />
-    </section>
-
-    <section class="stop" id="play">
-      <header>
-        <span class="label eyebrow">the side quests</span>
-        <h2>Play</h2>
-        <p class="lede">Watercolours, prints and machined things I made because I wanted to.</p>
-      </header>
+    <section class="wrap stop" id="play" data-section data-label="§ 03 — Workshop">
+      <SectionHead num="03" label="Workshop" sub="Watercolours, prints and machined things I made because I wanted to.">Side quests</SectionHead>
       <PlayGrid />
     </section>
   </main>
@@ -60,40 +73,38 @@ import Footer from '../components/Footer.astro';
 </Base>
 
 <style>
-  main { padding-left: var(--nav-w); padding-right: var(--gutter); }
-  .stop { padding-bottom: 96px; display: grid; gap: 28px; max-width: 960px; scroll-margin-top: 24px; }
-  #hello { padding-top: 96px; gap: 24px; }
-  .stop > header { display: grid; gap: 10px; justify-items: start; }
-  h2 { font-size: 40px; line-height: 1.1; }
-  h2.big { font-size: clamp(36px, 4.5vw, 56px); line-height: 1.05; }
-  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
-  div.lede { display: grid; gap: 14px; color: var(--ink-soft); }
+  .strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+  .jump { display: none; }
+  .stop { padding-block: 0 144px; scroll-margin-top: var(--bar-h); }
 
-  .timeline { list-style: none; margin: 0; padding: 0; border-top: 2px dashed var(--line); max-width: 760px; }
-  .timeline li {
-    display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline;
-    padding-block: 18px; border-bottom: 2px dashed var(--line);
-  }
-  .timeline b { display: block; font: 400 21px/1.2 var(--display); }
-  .timeline small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
-  .yr { font-size: 11px; color: var(--muted); }
-  .btn {
-    justify-self: start; display: inline-flex; gap: 10px; align-items: center; min-height: 44px; padding: 12px 18px;
-    background: var(--ink); color: var(--offwhite); text-decoration: none; font-size: 13px; box-shadow: var(--outline);
-    transition: transform var(--snap), box-shadow var(--snap), background var(--snap);
-  }
-  .btn:hover, .btn:focus-visible {
-    background: var(--orange); color: var(--ink);
-    transform: translate(-2px, -2px); box-shadow: var(--outline), 4px 4px 0 var(--ink);
-  }
+  .about { row-gap: 40px; }
+  .note { grid-column: 3 / span 4; display: flex; flex-direction: column; gap: 20px; padding-right: var(--gutter); border-right: 1px solid var(--rule); color: var(--graphite); }
+  .note .key { align-self: flex-start; margin-top: 8px; }
+  .revisions { grid-column: 7 / span 6; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; padding-bottom: 12px; }
+  thead tr { background: var(--stock); }
+  th { text-align: left; padding: 10px 12px; font: 500 11px/1.3 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); }
+  td { padding: 16px 12px; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  .rev, .date { font: 400 12px/1.6 var(--font-label); color: var(--graphite); }
+  .date { white-space: nowrap; }
+  td b { display: block; font-size: 17px; font-weight: 600; }
+  td span { font-size: 14px; line-height: 1.5; color: var(--graphite); }
 
+  @media (max-width: 900px) {
+    .note, .revisions { grid-column: 1 / -1; }
+    .note { padding-right: 0; border-right: 0; }
+  }
   @media (max-width: 760px) {
-    main { padding-left: 16px; padding-right: 16px; }
-    #hello { padding-top: 56px; }
-    .stop { padding-bottom: 64px; }
-    h2 { font-size: 34px; }
-  }
-  @media (max-width: 520px) {
-    .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .strip .sheet-no { display: none; }
+    /* The masthead hides its links on phones, so they sit here instead. */
+    .jump { display: flex; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid var(--rule); }
+    .jump a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--ink); }
+    .jump a:last-child { color: var(--rust); }
+    .stop { padding-bottom: 96px; }
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    td { padding: 0; border: 0; }
+    .rev { grid-row: span 2; }
   }
 </style>
