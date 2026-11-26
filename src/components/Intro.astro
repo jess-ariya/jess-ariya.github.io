@@ -13,7 +13,6 @@ const drops = projects.map((p, i) => {
 <section class="intro wrap" id="top" aria-labelledby="hello-title">
   <div class="grid12">
     <div class="copy">
-      <span class="label" data-reveal>§ 00 — Hello</span>
       <h1 id="hello-title" class="display-xl" data-reveal style="--i:1">I build software that <em class="hl">clicks</em> into place.</h1>
       <p class="lede" data-reveal style="--i:2">
         Hi, I'm Jesslyn. I studied Engineering Physics at UBC and now work as a web developer in Vancouver,
@@ -24,7 +23,7 @@ const drops = projects.map((p, i) => {
         <a href="/assets/resume/resume.pdf" target="_blank" rel="noopener">Download resume (PDF)</a>
       </div>
     </div>
-    <figure class="plate-fig" data-reveal style="--i:2">
+    <div class="plate-fig" data-reveal style="--i:2">
       <div class="plate sheet-frame cropped" data-ink-host>
         <svg viewBox="0 0 520 560" aria-hidden="true" data-ink-plate>
           {drops.map((d) => (
@@ -35,8 +34,7 @@ const drops = projects.map((p, i) => {
           ))}
         </svg>
       </div>
-      <figcaption class="label-s"><span>Plate 00 · Six projects, six inks</span><span class="hint">Move through it</span></figcaption>
-    </figure>
+    </div>
   </div>
 </section>
 
@@ -56,10 +54,8 @@ const drops = projects.map((p, i) => {
   .plate svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .plate path { mix-blend-mode: multiply; }
   .plate text { font-family: var(--font-label); font-size: 13px; letter-spacing: 0.06em; fill: var(--ink); }
-  figcaption { display: flex; justify-content: space-between; gap: 12px; }
-  @media (hover: none) { .hint::after { content: ' with a finger'; } }
   @media (max-width: 900px) {
     .copy, .plate-fig { grid-column: 1 / -1; }
   }
-  @media (max-width: 600px) { .plate text, .hint { display: none; } } /* labels would render under 11px */
+  @media (max-width: 600px) { .plate text { display: none; } } /* labels would render under 11px */
 </style>
